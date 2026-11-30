@@ -6,6 +6,3 @@ docs/*
 !vendor/**
 data/
 supabase/.temp/
-
-# grafo del codice: non va sul sito di test
-graphify-out/
