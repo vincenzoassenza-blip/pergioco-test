@@ -1096,6 +1096,9 @@ button.p:not(:disabled):active,button.s:not(:disabled):active,.agmore:active,.ch
 #view>*{animation:pgfade var(--t-fast) ease-out}
 @keyframes pgfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.card:active,nav button:active{transform:none!important}}
+/* v41.24 (B) — Profilo: tutto ciò che si tocca è almeno 44×44 px (scelta avatar 42→44, riquadri a comparsa 40→44) */
+.avs button{width:44px;height:44px}
+details.acc>summary{min-height:44px}
 
 /* Banner dell'ambiente di test + marcatore versione B */
 #pg-test-banner{position:sticky;top:0;z-index:30;background:#b45309;color:#fff;text-align:center;font-weight:800;font-size:13px;letter-spacing:.04em;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));box-shadow:0 1px 0 rgba(0,0,0,.15)}
