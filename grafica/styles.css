@@ -297,7 +297,7 @@ img.imgko{display:none!important}
 .igfoto.sm{padding:4px 10px;font-size:12px;margin-top:6px;width:auto}
 .badge-toast .igb,.wrig{font-size:12px;opacity:.9;margin-top:4px}.wrig{text-align:center;color:#fff;margin:8px 0 0}
 
-.gfab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--b);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 12px #0003;z-index:20;display:flex;align-items:center;justify-content:center;padding:0}.gfab:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}#gl{padding-bottom:64px}
+#gl{padding-bottom:64px}
 #gadd{scroll-margin-top:80px}
 .gp{margin:4px 0 8px}.gp .gpt{font-size:13px;margin:8px 0 4px;display:block}.gpchips{display:flex;flex-wrap:wrap;gap:6px}
 .gpchip{display:flex;align-items:center;gap:6px;border:1px solid #d9deea;background:#f5f7fb;border-radius:20px;padding:4px 10px 4px 4px;font-size:13px;max-width:100%;color:inherit}.gpchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
@@ -1032,6 +1032,70 @@ button.agopen{flex:0 0 auto;width:auto;margin:0;padding:10px 14px;font-size:14px
 .seg button{min-height:44px}
 .cmprop{min-height:44px}
 .cmi{position:relative}.cmi::after{content:"";position:absolute;inset:-14px -12px}
+
+/* v41.24 (B) — G4 token di design: usati SOLO nelle schermate toccate dalla versione B */
+:root{--ok:#1e7a43;--ok-bg:#e4f5ea;--err:#b3261e;--line:#cfd8ea;--r-s:8px;--r-m:12px;--r-pill:999px;--sh-1:0 1px 3px rgb(20 37 74/.08);--sh-2:0 8px 28px rgb(0 0 0/.18);--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--t-fast:.15s}
+
+/* v41.24 (B) — G2 scheda tavolo (Agenda e Stasera): «Siediti» a tutta larghezza, azioni secondarie in una riga, riga info che va a capo */
+.card.agt{border-radius:var(--r-m);box-shadow:var(--sh-1)}
+.agtop{align-items:flex-start}
+.agtit a.gl{display:block;padding:12px 0;margin:-12px 0}
+.agl2{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:2px;font-size:13px;margin-top:10px;line-height:20px}
+.agl2 .agit{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0}
+.agl2 a.pv{display:inline-block;padding:12px 2px;margin:-12px -2px;font-weight:700}
+.agl2 .agtipo,.agl2 .ttbadge{font-size:12px}
+.agl3{margin-top:6px}
+.agact{gap:var(--sp-2);margin-top:var(--sp-3)}
+.agact .agbtn{order:0;flex:1 0 100%;min-height:48px;font-size:16px;border-radius:var(--r-m)}
+.agact .agchiudi{order:1}
+.agact .agshare,.agact:has(.agmore) .agshare{order:2;flex:1 1 0;width:auto;min-height:44px;font-size:14px}
+.agact .agmore{order:3}
+.agact .agchiudi,.agact .agshare,.agact button.s.agbtn{background:var(--c);color:var(--b);border:1.5px solid var(--b);border-radius:var(--r-m);font-weight:700}
+.agact .agshare::before{content:"↗ ";font-weight:800}
+.agmore{border:1.5px solid var(--line);background:var(--c);border-radius:var(--r-m)}
+.agact .agchiudi{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;font-size:13px}
+.agact .agshare,.agact:has(.agmore) .agshare{min-width:0}
+#stx ~ .agh .agopen{display:none}
+.stx button.s{background:var(--c);color:var(--b);border:1.5px solid var(--b);border-radius:var(--r-m);font-weight:700}
+.stx .stcib.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.agh button.s.agopen{background:var(--c);color:var(--b);border:1.5px solid var(--b);border-radius:var(--r-m);font-weight:700}
+
+/* v41.24 (B) — G9 scheletro di caricamento (solo CSS: compare mentre la scheda è vuota) e stati vuoti */
+#view:empty{min-height:60vh}
+#view:empty::before{content:"";display:block;height:300px;margin-top:6px;border-radius:var(--r-m);background:
+ linear-gradient(#e3e8f1,#e3e8f1) 0 0/55% 22px no-repeat,
+ linear-gradient(#e3e8f1,#e3e8f1) 0 40px/100% 112px no-repeat,
+ linear-gradient(#e3e8f1,#e3e8f1) 0 168px/100% 112px no-repeat;animation:pgsk 1.1s ease-in-out infinite alternate}
+@keyframes pgsk{from{opacity:.5}to{opacity:1}}
+.pgempty,.agnone{text-align:center;padding:var(--sp-4);border:1.5px dashed var(--line);border-radius:var(--r-m);background:var(--c);color:var(--m)}
+.pgempty p,.agnone p{margin:0 0 var(--sp-2)}
+.pgempty button.s,.agnone button.p{width:auto;display:inline-block;margin-top:var(--sp-1);padding:10px 16px;min-height:44px}
+@media (prefers-reduced-motion:reduce){#view:empty::before{animation:none}}
+
+/* v41.24 (B) — G13 Profilo: carta del livello su due righe pulite, azioni raggruppate */
+.lvh{border-radius:var(--r-m)}
+.lvh .lvht{flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px}
+.lvh .lvn,.lvh .lvt{white-space:nowrap}
+.lvh .lvn{font-size:24px;line-height:1.15}.lvh .lvt{font-size:18px}
+.lvh .lvx{flex-basis:100%;margin-left:0;white-space:nowrap;font-size:13px}
+.pgprofb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.pgprofb button.s{margin:0;width:100%;min-height:44px;background:var(--c);color:var(--b);border:1.5px solid var(--b);border-radius:var(--r-m);font-weight:700;font-size:14px;padding:8px 10px;line-height:1.2}
+
+/* v41.24 (B) — G6 icone SVG (barra e menu dell'avatar) */
+nav button .nico{width:24px;height:24px;display:block}
+nav button.navc .navplus .nplus{width:24px;height:24px;display:block;color:#fff}
+#havmenu [role=menuitem]{display:flex;align-items:center;gap:10px}
+#havmenu .hmico{width:20px;height:20px;flex:none;color:var(--b)}
+
+/* v41.24 (B) — G10 micro-interazioni: solo tre, tutte spente con «riduci movimento» */
+button.p,button.s,.agmore,.chip.pick,nav button,#havmenu [role=menuitem]{transition:transform .1s ease,background-color var(--t-fast) ease,color var(--t-fast) ease}
+button.p:not(:disabled):active,button.s:not(:disabled):active,.agmore:active,.chip.pick:active,nav button:active,#havmenu [role=menuitem]:active{transform:scale(.97)}
+.card.gitem:active{transform:scale(.99)}
+.stx .stcib.on{animation:pgpop .35s ease-out}
+@keyframes pgpop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+#view>*{animation:pgfade var(--t-fast) ease-out}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.card:active,nav button:active{transform:none!important}}
 
 /* Banner dell'ambiente di test + marcatore versione B */
 #pg-test-banner{position:sticky;top:0;z-index:30;background:#b45309;color:#fff;text-align:center;font-weight:800;font-size:13px;letter-spacing:.04em;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));box-shadow:0 1px 0 rgba(0,0,0,.15)}

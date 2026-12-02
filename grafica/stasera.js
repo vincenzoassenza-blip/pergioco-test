@@ -20,7 +20,8 @@ async function setCi(on){const{data,error}=await DB.remote.client.rpc('serata_ci
 // all'avvio senza indirizzo: «Stasera» se oggi c'è qualcosa, altrimenti Giochi come sempre
 // Avvio/refresh su hash vuoto o #ludoteca (la «home»): Stasera se oggi c'è un tavolo aperto o un evento, altrimenti Giochi.
 // Un indirizzo specifico (#record, #profilo, #serata/data, …) resta dov'è. #stasera apre sempre questa schermata, anche vuota.
-async function start(){let v='ludoteca';try{const i=await Promise.race([info(),new Promise(r=>setTimeout(()=>r(null),4000))]);if(i&&i.has)v='stasera'}catch(e){}go(v)}
+// v41.24 (B): se nel frattempo il socio ha già cambiato scheda, non lo si riporta su Stasera (glitch di navigazione)
+async function start(){const k0=window._rtk;let v='ludoteca';try{const i=await Promise.race([info(),new Promise(r=>setTimeout(()=>r(null),4000))]);if(i&&i.has)v='stasera'}catch(e){}if(window._rtk!==k0)return;go(v)}
 function sheet(list,gs,onPick){const o=el('div','agov stov');const s=el('div','agsheet');s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',T.scegli);
  const hd=el('div','aghd');hd.append(el('h3',null,T.scegli));const x=el('button','s',T.chiudi);x.type='button';x.onclick=()=>o.remove();hd.append(x);s.append(hd);
  list.forEach(t=>{const r=el('div','rec stsrow');const lab=(typeof TT!=='undefined'&&TT.label)?TT.label(t,gs):{name:(gs.find(g=>g.id===t.gameId)||{}).name||'Gioco'};const lib=Math.max(0,(+t.seats||0)-(t.players||[]).length);
@@ -44,7 +45,7 @@ async function hero(i){if(document.getElementById('stx'))return;const gs=await D
  box.append(acts);
  if(online()&&meM){const cw=el('div','stci');const cb=el('button','s stcib',T.ci);cb.type='button';cb.id='stci';cb.setAttribute('aria-pressed','false');cb.disabled=blocked;const cn=el('p','stcin');cn.id='stcin';cn.hidden=true;const ct=el('p','muted stcit',T.ciH);cw.append(cb,cn,ct);box.append(cw);
   const paint=ids=>{if(!ids)return;const on=ids.includes(meM.id);cb.setAttribute('aria-pressed',String(on));cb.textContent=on?T.ciOn:T.ci;cb.classList.toggle('on',on);
-   const ns=ids.map(id=>all.find(m=>m.id===id)).filter(Boolean).map(m=>typeof memberName==='function'?memberName(m):(m.nome||''));
+   const ns=ids.map(id=>all.find(m=>m.id===id)).filter(Boolean).map(m=>typeof nomeVis==='function'?nomeVis(m,all,typeof adminMode==='function'&&adminMode()):(typeof memberName==='function'?memberName(m):(m.nome||'')));
    const n=ids.length,max=5,nomi=ns.slice(0,max).join(', ')+(ns.length>max?' +'+(ns.length-max):'');
    cn.textContent=n?(T.ciNum+' '+n):'';cn.hidden=!n;ct.textContent=n?nomi:T.ci0;cw.setAttribute('aria-label',n?T.ciNum+' '+n+(nomi?': '+nomi:''):T.ci0)};
   lista().then(paint);
