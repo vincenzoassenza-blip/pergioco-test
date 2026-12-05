@@ -1,8 +1,9 @@
 // node tests/v41.1.test.js — v41.1 A2: moduli configurabili (Coppa, Sfida, Libri), niente «ludoteca», colori da variabili
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const pw=require('playwright-core'),fs=require('fs');let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
 (async()=>{const b=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome'});let allErrs=[];
 const mk=async(role,rows)=>{const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:460,height:1000},locale:'it-IT'})).newPage();p.on('pageerror',e=>allErrs.push(e.message));
- await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:8799/');await p.waitForTimeout(1500);
+ await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:'+P(8799)+'/');await p.waitForTimeout(1500);
  await p.evaluate(([role,rows])=>{document.body.classList.remove('gate');localStorage.clear();if(role==='staff'){admin=true;localStorage.setItem('pergioco-mode','admin')}
   window.UPS=[];window.CP_CLIENT={from:t=>({select:()=>({eq:(k,v)=>({maybeSingle:async()=>({data:rows[v]?{value:rows[v]}:null,error:null})})}),upsert:async x=>{UPS.push(x);return{error:null}}}),rpc:async()=>({data:null,error:null})};
   DB.games=async()=>[];DB.members=async()=>[];DB.plays=async()=>[];DB.allTables=async()=>[];DB.legacyNames=async()=>[];DB.hasPin=async()=>true;DB.status='online';BRAND.loaded=false;MOD.loaded=false},[role,rows]);

@@ -1,4 +1,5 @@
 // node tests/v40.test.js — v40 UX più leggera (statico + browser con dati finti; serve http.server su :8799)
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const fs=require('fs'),R=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 const app=R('app.js'),ux=R('ux40.js'),ev=R('eventi.js'),sb=R('sb.js'),css=R('styles.css'),idx=R('index.html'),sw=R('sw.js');
 let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
@@ -16,7 +17,7 @@ chk(/min-height:44px/.test(css),'target tattili 44px');
 (async()=>{let pw;try{pw=require('playwright-core')}catch(e){console.log('playwright non disponibile: salto i test browser');return fin()}
  const b=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome'});const errs=[];
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:8799/',{waitUntil:'load'});await p.waitForTimeout(2500);
+ await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:'+P(8799)+'/',{waitUntil:'load'});await p.waitForTimeout(2500);
  await p.evaluate(()=>{document.body.classList.remove('gate');const T=romeEveningDate();
   const gs=Array.from({length:90},(_,i)=>({id:'g'+i,name:'Gioco <b>'+i,min:2,max:4,minT:30,maxT:60,age:10,coop:i===1}));const ms=['Vincenzo','Giulia'].map((x,i)=>({id:'m'+i,nome:x,cognome:'',active:true}));
   const ps=[{id:'p1',gameId:'g0',date:'2026-10-01',players:[{memberId:'m0',score:5},{memberId:'m1',score:3}],coop:false}];

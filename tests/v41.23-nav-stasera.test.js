@@ -1,10 +1,11 @@
 // node tests/v41.23-nav-stasera.test.js — BP-16 barra a 5 schede, menu avatar, avviso, vecchi link, «Stasera»; BP-14 benvenuto e tessera
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const pw=require('playwright-core');
 let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const seed=async(p,o)=>{
   await p.route(/supabase|jsdelivr/,r=>r.abort());
-  await p.goto('http://localhost:8799/'+(o.hash||''));
+  await p.goto('http://localhost:'+P(8799)+'/'+(o.hash||''));
   await p.waitForTimeout(900);
   await p.evaluate(o=>{
     document.body.classList.remove('gate');
@@ -86,7 +87,11 @@ const seed=async(p,o)=>{
   p=await ctx();await seed(p,{welcome:true,noHint:true});
   await p.evaluate(()=>PGW.maybeWelcome());await W(300);
   chk(await p.evaluate(()=>!!document.getElementById('pgwel')&&/1 di 3/.test(document.getElementById('pgwel').textContent)),'benvenuto: passo 1 di 3');
-  await p.click('#pgwnext');await W(100);await p.click('#pgwnext');await W(100);
+  const eqH=async()=>p.evaluate(()=>{const b=[...document.querySelectorAll('#pgwel .pgwbt button')].map(x=>Math.round(x.getBoundingClientRect().height));return b.length===2&&b[0]===b[1]&&b[0]>=44});
+  chk(await eqH(),'benvenuto passo 1: tasti stessa altezza ≥44 px');
+  await p.click('#pgwnext');await W(100);
+  chk(await eqH(),'benvenuto passo 2: tasti stessa altezza ≥44 px');
+  await p.click('#pgwnext');await W(100);
   chk(await p.evaluate(()=>/3 di 3/.test(document.getElementById('pgwel').textContent)&&/Iniziamo/.test(document.getElementById('pgwnext').textContent)),'benvenuto: passo 3');
   await p.click('#pgwnext');await W(200);
   chk(await p.evaluate(()=>!document.getElementById('pgwel')&&localStorage.getItem('pg-welcome-done:u1')==='1'&&!sessionStorage.getItem('pg-welcome')),'benvenuto chiuso e ricordato, chiave pg-welcome consumata');

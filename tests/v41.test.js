@@ -1,9 +1,10 @@
 // node tests/v41.test.js — v41 A1: configurazione associazione (brand) da app_settings, fallback, XSS, solo staff, validazione, salvataggio
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const pw=require('playwright-core'),fs=require('fs');let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
 const XN='<img src=x onerror=window.XSS=1>Club';
 (async()=>{const b=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome'});
 const mk=async(role,row)=>{const errs=[];const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:460,height:1000},locale:'it-IT'})).newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:8799/');await p.waitForTimeout(1500);
+ await p.route(/supabase|jsdelivr/,r=>r.abort());await p.goto('http://localhost:'+P(8799)+'/');await p.waitForTimeout(1500);
  await p.evaluate(([role,row])=>{document.body.classList.remove('gate');localStorage.clear();if(role==='staff'){admin=true;localStorage.setItem('pergioco-mode','admin')}
   window.UPS=[];window.CP_CLIENT={from:t=>({select:()=>({eq:(k,v)=>({maybeSingle:async()=>({data:row?{value:row}:null,error:null})})}),upsert:async x=>{UPS.push({t,x});return{error:null}}})};
   DB.games=async()=>[];DB.members=async()=>[];DB.plays=async()=>[];DB.allTables=async()=>[];DB.legacyNames=async()=>[];DB.hasPin=async()=>true;DB.status='online';BRAND.loaded=false},[role,row]);

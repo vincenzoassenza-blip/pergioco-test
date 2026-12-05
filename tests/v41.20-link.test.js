@@ -1,4 +1,5 @@
 // node tests/v41.20-link.test.js — nomi cliccabili (gioco, socio, serata, evento) e rotte con Indietro
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const fs=require('fs'),path=require('path'),pw=require('playwright-core');
 const {APP_VERSION,swCache,hasAsset}=require('./appver');
 const root=path.join(__dirname,'..');
@@ -27,7 +28,7 @@ chk(!/\bclub\b/i.test(app.slice(app.indexOf('const linkEvening='),app.indexOf('f
   const b=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome'});
   const c=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('http://localhost:8799/',{waitUntil:'networkidle'});await p.waitForTimeout(2500);
+  await p.goto('http://localhost:'+P(8799)+'/',{waitUntil:'networkidle'});await p.waitForTimeout(2500);
   await p.evaluate(()=>{
     document.body.classList.remove('gate');
     admin=true;

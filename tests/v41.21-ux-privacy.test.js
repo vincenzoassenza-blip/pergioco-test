@@ -1,4 +1,5 @@
 // node tests/v41.21-ux-privacy.test.js — ritocchi UX e informativa privacy (testo sorgente + una schermata)
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const fs=require('fs'),path=require('path'),pw=require('playwright-core');
 const {APP_VERSION,swCache,hasAsset}=require('./appver');
 const root=path.join(__dirname,'..');
@@ -42,7 +43,7 @@ chk(!/\bclub\b/i.test(priv.split('TESTO_DEF:')[1]||'')&&!/\bludoteca\b/i.test(pr
   const b=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome'});
   const c=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844},locale:'en-US'});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('http://localhost:8799/',{waitUntil:'networkidle'});await p.waitForTimeout(2000);
+  await p.goto('http://localhost:'+P(8799)+'/',{waitUntil:'networkidle'});await p.waitForTimeout(2000);
   const r=await p.evaluate(()=>{
     const ae=document.querySelector('#ae');
     const typ=ae?ae.getAttribute('type'):null,im=ae?ae.getAttribute('inputmode'):null,ac=ae?ae.getAttribute('autocomplete'):null;
