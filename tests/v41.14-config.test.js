@@ -1,7 +1,7 @@
 // node tests/v41.14-config.test.js — Configurazione v41.14 a 412px + stessi app_settings di v41.13.3 (porte 8837/8838)
-const P=n=>n+(+process.env.PGT_BASE||0);
+const P=n=>n+(+process.env.PGT_BASE||0); // porta spostata dal lanciatore per girare in parallelo (PGT_BASE=0 = porte originali)
 const pw=require('playwright-core'),fs=require('fs'),path=require('path'),http=require('http');
-const NEW=path.join(__dirname,'..'),OLD=process.env.OLD_ROOT||(()=>{const d=path.join(require('os').tmpdir(),'pg-old-v41133-'+process.pid);fs.mkdirSync(d,{recursive:true});require('child_process').execSync('git archive 09ada94 | tar -x -C '+d,{cwd:path.join(__dirname,'..')});process.on('exit',()=>{try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}});return d})();
+const NEW=path.join(__dirname,'..'),OLD=process.env.OLD_ROOT||(()=>{/* v41.13.3 ricostruita dal repository (merge 09ada94): non dipende più da una copia in /tmp che spariva con la macchina */const d=path.join(require('os').tmpdir(),'pg-old-v41133-'+process.pid);fs.mkdirSync(d,{recursive:true});require('child_process').execSync('git archive 09ada94 | tar -x -C '+d,{cwd:path.join(__dirname,'..')});process.on('exit',()=>{try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}});return d})();
 const OUT='/workspace/pergioco-mockups/ux/configurazione-v2';fs.mkdirSync(OUT,{recursive:true});
 let ok=0,n=0;const chk=(c,m)=>{n++;if(c){ok++;console.log('OK',m)}else{console.error('FAIL',m);process.exitCode=1}};
 const {until,seen}=require('./wait.js');

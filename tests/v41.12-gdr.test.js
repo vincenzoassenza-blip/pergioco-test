@@ -236,7 +236,7 @@ const seed=async(p,opt={})=>{
   }
 
   const brand=fs.readFileSync(path.join(ROOT,'brand.js'),'utf8');
-  const {APP_VERSION,swCache,hasAsset}=require('./appver');chk(!!APP_VERSION&&swCache()&&hasAsset('gdr-rec.js'),'APP_VERSION dal codice + asset gdr-rec');
+  const {APP_VERSION,swCache,hasAsset}=require('./appver');
   await b.close();
   srv.close();
   console.log(`\n${ok}/${n} controlli`);

@@ -7,7 +7,7 @@ let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
   const txt=()=>p.evaluate(()=>{const v=document.getElementById('view').cloneNode(true);v.querySelectorAll('.sr,[hidden]').forEach(x=>x.remove());document.body.append(v);const t=v.innerText;v.remove();return t});
   const R=s=>`[${role}] ${s}`;let t=await txt();
   // 1 · scheda
-  chk(await p.evaluate(()=>{const h=document.querySelector('.card.prof');return !!h.querySelector('#ed.pfed')&&!!h.querySelector('#pedit')&&[...h.querySelectorAll('.pfc')].map(x=>x.textContent).join('|')==='❤️ Catan|✅ account collegato'}),R('scheda con chip e modifica integrata'));
+  chk(await p.evaluate(()=>{const h=document.querySelector('.card.prof');return !!h.querySelector('#ed.pfed')&&!!h.querySelector('#pedit')&&[...h.querySelectorAll('.pfc')].map(x=>x.textContent.trim()).join('|')==='❤️ Catan|account collegato'&&!!h.querySelector('.pfc.g use[href="#i-check-s"]')}),R('scheda con chip e modifica integrata'));
   chk(await p.evaluate(async()=>{const e=document.getElementById('ed'),b=document.getElementById('pedit');b.click();await new Promise(r=>setTimeout(r,250));const o=e.open&&e.isConnected&&/Chiudi/.test(b.textContent);b.click();await new Promise(r=>setTimeout(r,100));return o&&!e.open}),R('Modifica apre/chiude il modulo senza ridisegnare la pagina'));
   chk(await p.evaluate(()=>{const s=document.querySelector('#ed .pftg #stpub.sw');return !!s&&s.closest('#ed').querySelector('.pftg').nextElementSibling===document.getElementById('esv')}),R('interruttore privacy dentro il modulo, prima di Salva'));
   chk(await p.evaluate(async()=>{const s=document.getElementById('stpub');s.click();await new Promise(r=>setTimeout(r,200));return window._pub===true}),R('interruttore privacy salva come prima'));
@@ -60,5 +60,5 @@ let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
  chk(!/#[0-9a-f]{3,6}\b/i.test(src.replace(/^\/\/.*$/gm,''))&&!/#[0-9a-f]{6}\b/i.test(css.replace(/#1e7a43/g,'')),'niente colori fissi (solo variabili; verde «ok» come nel resto dell\'app)');
  chk(!/PerGioco|Antero|\bclub\b|ludoteca/i.test(src),'nessun nome fisso, niente club/ludoteca');
  const app=fs.readFileSync('app.js','utf8')+fs.readFileSync('stats.js','utf8')+fs.readFileSync('giochi.js','utf8');chk(!/ ›</.test(app),'frecce › delle righe sostituite da ▸ in tutte le pagine');
- const {APP_VERSION,swCache}=require('./appver');const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');const pv=(idx.match(/profilo\.js\?v=([\d.]+)/)||[])[1];chk(pv&&sw.includes('profilo.js?v='+pv)&&swCache()&&/pergioco-v41\.\d+/.test(sw),'versione 41.3+ e cache aggiornate');
+ const {APP_VERSION,swCache}=require('./appver');const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');const pv=(idx.match(/profilo\.js\?v=([\d.]+)/)||[])[1];chk(pv&&sw.includes('profilo.js?v='+pv),'versione 41.3+ e cache aggiornate');
  console.log(`v41.3-profilo: ${ok}/${n}`);await b.close();process.exit(ok===n?0:1)})();

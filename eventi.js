@@ -24,11 +24,12 @@ const ST={confermata:['ok','✅ Confermata'],in_attesa_conferma:['pend','⏳ In 
 const stBadge=s=>ST[s]?`<span class="evb ${ST[s][0]}">${ST[s][1]}</span>`:'';
 const ATTIVE=['confermata','in_attesa_conferma','attesa'];
 const evMsg=e=>{const a=errCtx().area;const r=errSpiega(e,a==='PREN'||a==='EVENTO'?a:'EVENTO');return `⚠️ ${r.msg} [${r.code}]`};
-const segHtml=a=>`<div class="seg evseg"><button data-sv="serata" class="${a==='serata'?'on':''}">🪑 Tavoli</button><button data-sv="eventi" class="${a==='eventi'?'on':''}">🎉 Eventi</button></div>`;
+const ico=(id,cls)=>typeof PGICO!=='undefined'?PGICO.html(id,cls):'';
+const segHtml=a=>`<div class="seg evseg"><button data-sv="serata" class="${a==='serata'?'on':''}">${ico('i-sedia','ico-sedia')} Tavoli</button><button data-sv="eventi" class="${a==='eventi'?'on':''}">${ico('i-festa','ico-festa')} Eventi</button></div>`;
 const bindSeg=()=>V.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('on'))go(b.dataset.sv)});
 const navSerata=()=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='serata'));
 function ics(e){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const x=s=>String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
- const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PerGioco//IT','BEGIN:VEVENT','UID:'+e.id+'@pergioco','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(e.inizio),'DTEND:'+z(new Date(e.inizio).getTime()+3*36e5),'SUMMARY:'+x(e.titolo),e.luogo?'LOCATION:'+x(e.luogo):'',e.descrizione?'DESCRIPTION:'+x(e.descrizione):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+ const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//'+CFG.nome.replace(/[^\w .-]/g,'')+'//IT','BEGIN:VEVENT','UID:'+e.id+'@'+CFG.slug,'DTSTAMP:'+z(Date.now()),'DTSTART:'+z(e.inizio),'DTEND:'+z(new Date(e.inizio).getTime()+3*36e5),'SUMMARY:'+x(e.titolo),e.luogo?'LOCATION:'+x(e.luogo):'',e.descrizione?'DESCRIPTION:'+x(e.descrizione):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download=(e.titolo||'evento').replace(/[^\w-]+/g,'_')+'.ics';document.body.append(a);a.click();a.remove()}
 const evCosto=e=>hasQuota(e)?'💶 '+[e.quota?euro(e.quota):'',e.caparra?'caparra '+euro(e.caparra):''].filter(Boolean).join(' · '):'Gratuito';
 const card=(e,p,i)=>{const fut=new Date(e.inizio)>new Date(),chiuso=new Date(e.chiusura)<new Date(),lib=i?Math.max(0,e.posti-i.occupati):null;const u=safeUrl(e.immagine);

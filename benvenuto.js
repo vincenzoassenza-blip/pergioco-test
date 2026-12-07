@@ -3,13 +3,14 @@
 (()=>{
 const T={
  passi:[
-  {ic:'🎲',tit:'Benvenuto in PerGioco!',tx:'Questa è l\'app di PerGioco APS. Qui trovi i giochi dell\'associazione, l\'Agenda dei tavoli e le serate. In basso hai le schede: Giochi, Agenda, Partita, Record e Community.'},
+  {ic:'🎲',tit:'Benvenuto in {nome}!',tx:'Questa è l\'app di {ente}. Qui trovi i giochi dell\'associazione, l\'Agenda dei tavoli e le serate. In basso hai le schede: Giochi, Agenda, Partita, Record e Community.'},
   {ic:'🌙',tit:'Stasera si gioca',tx:'Nei giorni con tavoli aperti l\'app si apre su «Stasera»: tocca «Siediti» per prendere un posto, «Apri un tavolo» per proporne uno, oppure «Ci sono» per dire che passi in sede.'},
-  {ic:'👤',tit:'Profilo e tessera',tx:'Tocca il tuo avatar in alto a destra: lì trovi il Profilo (foto, avatar, partite) e la tua tessera virtuale da mostrare all\'ingresso. I dati dei soci sono di PerGioco APS, titolare del trattamento.'}],
- avanti:'Avanti',indietro:'Indietro',salta:'Salta',inizia:'Iniziamo!',rivedi:'👋 Rivedi il benvenuto',
- tessera:'🪪 La mia tessera',tesTit:'Tessera socio',num:'N° tessera',anno:'Anno',valida:'Valida',nonRegola:'Non in regola',
- tesHint:'Mostrala all\'ingresso. Lo stato dipende dalla quota associativa registrata nel libro soci di PerGioco APS.',tesErr:'Tessera non disponibile',chiudi:'Chiudi',ente:'PerGioco APS',
+  {ic:'👤',tit:'Profilo e tessera',tx:'Tocca il tuo avatar in alto a destra: lì trovi il Profilo (foto, avatar, partite) e la tua tessera virtuale da mostrare all\'ingresso. I dati dei soci sono di {ente}, titolare del trattamento.'}],
+ avanti:'Avanti',indietro:'Indietro',salta:'Salta',inizia:'Iniziamo!',rivedi:'Rivedi il benvenuto',
+ tessera:'La mia tessera',tesTit:'Tessera socio',num:'N° tessera',anno:'Anno',valida:'Valida',nonRegola:'Non in regola',
+ tesHint:'Mostrala all\'ingresso. Lo stato dipende dalla quota associativa registrata nel libro soci di {ente}.',tesErr:'Tessera non disponibile',chiudi:'Chiudi',ente:CFG.nomeCompleto,
  hint:'Il tuo profilo ora è qui',hintSub:'Profilo, tessera ed Esci sono nel menu dell\'avatar.',hintOk:'Tocca per chiudere'};
+const R=s=>String(s).replace(/\{nome\}/g,(typeof BRAND!=='undefined'&&BRAND.v&&BRAND.v.nome)||CFG.nome).replace(/\{ente\}/g,(typeof TXT!=='undefined'&&TXT.v&&TXT.v.ente_nome)||CFG.nomeCompleto);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const online=()=>!!(DB.remote&&DB.status==='online'&&DB.remote.client);
@@ -20,7 +21,7 @@ const show=d=>{if(d.showModal)d.showModal();else d.setAttribute('open','')};
 async function welcome(){const u=await uid();const d=dlg('pgwel','pgwel');d.setAttribute('aria-labelledby','pgwelt');let i=0;
  const done=()=>{if(u){ls.set('pg-welcome-done:'+u,'1');ls.set(hintKey(u),'1')}try{d.close()}catch(e){d.remove()}};
  const draw=()=>{d.textContent='';const p=T.passi[i];const dots=el('div','pgdots');dots.setAttribute('aria-hidden','true');T.passi.forEach((_,k)=>dots.append(el('span',k===i?'on':'')));
-  const ic=el('div','pgwic',p.ic);ic.setAttribute('aria-hidden','true');const h=el('h2',null,p.tit);h.id='pgwelt';const tx=el('p',null,p.tx);const st=el('p','muted pgstep',(i+1)+' di '+T.passi.length);
+  const ic=el('div','pgwic',p.ic);ic.setAttribute('aria-hidden','true');const h=el('h2',null,R(p.tit));h.id='pgwelt';const tx=el('p',null,R(p.tx));const st=el('p','muted pgstep',(i+1)+' di '+T.passi.length);
   const bt=el('div','pgwbt');const sk=el('button','s',i?T.indietro:T.salta);sk.type='button';sk.onclick=()=>{if(i){i--;draw()}else done()};
   const nx=el('button','p',i===T.passi.length-1?T.inizia:T.avanti);nx.type='button';nx.id='pgwnext';nx.onclick=()=>{if(i<T.passi.length-1){i++;draw()}else done()};
   bt.append(sk,nx);d.append(dots,ic,h,tx,st,bt);nx.focus()};
@@ -45,7 +46,7 @@ async function tessera(){const d=dlg('pgtes','pgtes');d.setAttribute('aria-label
  const st=el('div','tesst '+(ok?'ok':'no'),ok?T.valida:T.nonRegola);st.setAttribute('role','status');
  const meta=el('div','tesmeta');const item=(k,v)=>{const i=el('div','tesitem');i.append(el('span','k',k),el('span','v',String(v||'—').slice(0,30)));return i};
  meta.append(item(T.num,t.numero),item(T.anno,t.anno));
- card.append(ph,el('div','tesnome',nome||'Socio'),st,meta,el('p','tesh',T.tesHint));d.append(cl);return d}
+ card.append(ph,el('div','tesnome',nome||'Socio'),st,meta,el('p','tesh',R(T.tesHint)));d.append(cl);return d}
 // ---- Avviso «Il tuo profilo ora è qui» ----
 // Una sola volta per utente, al primo accesso dopo questa modifica (chiave legata a uid + versione).
 const HINT_VER='41.23';
@@ -58,7 +59,7 @@ async function hint(){const u=await uid();if(!u||ls.get(hintKey(u))||document.ge
 // ---- Profilo: «La mia tessera» e «Rivedi il benvenuto» sul proprio profilo ----
 function profiloBtns(){if(window._cur!=='profilo'||document.getElementById('pgprofb'))return;const me=V.querySelector('.card.prof');if(!me||!online())return;
  uid().then(async u=>{if(!u||window._cur!=='profilo'||document.getElementById('pgprofb'))return;let m=null;try{m=(await DB.members()).find(x=>x.userId===u)}catch(e){}if(!m||(window._pv&&window._pv!==m.id))return;
-  const w=el('div','card pgprofb');w.id='pgprofb';const a=el('button','s',T.tessera);a.type='button';a.onclick=()=>tessera();const b=el('button','s',T.rivedi);b.type='button';b.id='pgrivedi';b.onclick=()=>welcome();w.append(a,b);
+  const w=el('div','card pgprofb');w.id='pgprofb';const a=el('button','s');a.type='button';if(typeof PGICO!=='undefined')a.append(PGICO.el('i-tessera','ico-tessera'));a.append(document.createTextNode(T.tessera));a.onclick=()=>tessera();const b=el('button','s');b.type='button';b.id='pgrivedi';if(typeof PGICO!=='undefined')b.append(PGICO.el('i-play','ico-play'));b.append(document.createTextNode(T.rivedi));b.onclick=()=>welcome();w.append(a,b);
   const c=V.querySelector('.card.prof');if(c)c.after(w)})}
 new MutationObserver(()=>{try{profiloBtns()}catch(e){}}).observe(V,{childList:true});
 // dopo l'avvio: prima il benvenuto (se è il primo accesso), altrimenti l'avviso sull'avatar

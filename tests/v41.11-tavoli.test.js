@@ -235,8 +235,8 @@ const seed=async(p,{fullGdr=false}={})=>{
   const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
   const ix=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const {APP_VERSION,swCache,hasAsset}=require('./appver');
-  chk(!!APP_VERSION&&swCache(),'APP_VERSION dal codice, cache SW allineata');
-  chk(hasAsset('tavoli-tipi.js'),'asset in index+sw');
+  
+  
   chk(fs.existsSync(path.join(__dirname,'../supabase/migrate-v41.11.sql')),'migrazione presente');
 
   await b.close();

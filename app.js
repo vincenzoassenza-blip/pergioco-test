@@ -179,7 +179,7 @@ function pwProfilo(V){
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const box=el('div','card pfl');box.id='pwbox';
   const row=el('div','lr');row.id='pwopen';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');row.setAttribute('aria-controls','pwform');
-  row.append(el('span','ic','🔑'),el('span','t',null),el('span','ar','▸'));
+  const ic=el('span','ic');if(typeof PGICO!=='undefined')ic.append(PGICO.el('i-chiave','ico-chiave'));else ic.textContent='';row.append(ic,el('span','t',null),el('span','ar','▸'));
   row.querySelector('.t').append(el('b',null,'Cambia password'));
   const form=el('div','pwform');form.id='pwform';form.hidden=true;
   const field=(id,lab,auto)=>{const l=el('label',null,lab);l.setAttribute('for',id);const i=document.createElement('input');i.id=id;i.type='password';i.autocomplete=auto;i.maxLength=128;form.append(l,i)};
@@ -216,12 +216,12 @@ function pwProfilo(V){
   };
   const ed=V.querySelector('#ed');
   if(ed&&!ed.querySelector('#pwfromed')){
-    const b=el('button','s','🔑 Cambia password');b.type='button';b.id='pwfromed';
+    const b=el('button','s');b.type='button';b.id='pwfromed';if(typeof PGICO!=='undefined')b.append(PGICO.el('i-chiave','ico-chiave'));b.append(document.createTextNode('Cambia password'));
     b.onclick=()=>{setOpen(true);box.scrollIntoView({block:'nearest',behavior:'smooth'})};
     const sav=ed.querySelector('#esv');if(sav)sav.after(b);else ed.append(b);
   }
 }
-const APP_LINK='https://app.pergioco.org';
+const APP_LINK=CFG.appUrl;
 function tavoloShareText(t,gs){
   const lab=(typeof TT!=='undefined'&&TT.label)?TT.label(t,gs):{name:(gs.find(g=>g.id===t.gameId)||{}).name||'Tavolo'};
   const name=(lab&&lab.name)||'Tavolo';
@@ -364,7 +364,7 @@ async giocatori(){const gs=await DB.games(),ms=await DB.members(),bc=await badge
 // v40.6 anteprima — Agenda «elenco per giorno»: giorni in alto, tavoli raggruppati, «+» con foglio dal basso, «Siediti/Lascia il posto»
 async serata(){const gs=gamesVis(await DB.games()),all=await DB.members(),ms=all.filter(m=>typeof socioAttivo==='function'?socioAttivo(m):m.active),ts=await DB.allTables();const _uid=DB.remote?(await DB.remote.user())?.id:null,meM=all.find(m=>_uid&&m.userId===_uid),staff=adminMode(),oggi=romeEveningDate(),blocked=typeof ACC!=='undefined'&&ACC.bloccaAzioni();
  window._ser=window._ser||{date:oggi};const S=window._ser;if(isoOk(S.date)&&window._eve&&isoOk(window._eve)&&S.date!==window._eve)window._eve=S.date;if(window._eve&&isoOk(window._eve))S.date=window._eve;else if(!isoOk(S.date)||S.date<oggi)S.date=oggi;window._eve=S.date;
- const mn=id=>{const m=all.find(m=>m.id===id);return m?memberName(m):'Socio'};
+ const mn=id=>{const m=all.find(m=>m.id===id);return m?(typeof nomeVis==='function'?nomeVis(m,all,staff):memberName(m)):'Socio'}; // v41.24 B: «Nome C.» ai soci, intero allo staff
  const vis=ts.filter(t=>isoOk(t.date)&&(t.date>=oggi||t.date===S.date)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.time||'99').localeCompare(String(b.time||'99')));
  const tipiAtt=(typeof TT!=='undefined'&&TT.attivo)?TT.attivo():[];
  const typFilt=()=>{if(tipiAtt.length<=1)return '';try{const v=localStorage.getItem('pergioco-ag-tipo')||'';return tipiAtt.some(x=>x.id===v)?v:''}catch(e){return ''}};
@@ -383,19 +383,19 @@ async serata(){const gs=gamesVis(await DB.games()),all=await DB.members(),ms=all
   const typLab=typ&&typ.id?'<span class="ttbadge agtipo">'+esc((typ.icona||'')+' '+typ.nome)+'</span>':'';
   return`<div class="card tavolo agt${op?'':' closed'}" data-t="${esc(t.id)}" data-tipo="${esc(t.typeId||'board')}"><div class="agrow">${cov}<div class="agtx">
   <div class="agtop"><b class="agtit">${g.id?gLink(g.id,g.name):esc(g.name)}</b>${st}</div>
-  <div class="agl2"><span class="agi">🕒</span> ${t.time?esc(t.time):'<span class="muted">ora libera</span>'}<span class="agsep">·</span><span class="agi">🏠</span> ${mLink(t.hostId,esc(mn(t.hostId)))}${typLab?`<span class="agsep">·</span>${typLab}`:''}</div>
+  <div class="agl2"><span class="agit"><span class="agi">🕒</span> ${t.time?esc(t.time):'<span class="muted">ora libera</span>'}</span><span class="agsep">·</span><span class="agit"><span class="agi">🏠</span> ${mLink(t.hostId,esc(mn(t.hostId)))}</span>${typLab?`<span class="agsep">·</span>${typLab}`:''}</div>
   ${altri.length?`<div class="agl3">Con ${altri.join(', ')}</div>`:''}${t.note?`<div class="agl3 muted">${esc(t.note)}</div>`:''}</div></div>${act?`<div class="agact">${act}</div>`:''}</div>`};
  const head=d=>{const x=by(d),pers=new Set();let hasG=false;x.filter(t=>t.status==='open').forEach(t=>(t.players||[]).forEach(p=>{if(p.memberId)pers.add('m:'+p.memberId);else{hasG=true;pers.add('g:'+t.id+p.name)}}));const k=nOpen(d);
   const pl=pers.size?(pers.size===1?'1 persona':pers.size+' persone')+(hasG?', ospiti compresi':''):'';
   return`<h3 class="agday" id="agd-${d}">${d===oggi?'Oggi, ':''}${esc(agLbl(d))}<span class="muted"> · ${k} ${k===1?'tavolo':'tavoli'}${pl?' · '+pl:''}</span></h3>`};
  const can=staff?ms.length:(meM&&!blocked);
- V.innerHTML=`<h2>📅 Agenda</h2>${DB.tablesMissing?'<p class="warn">Tabella «tables» non ancora creata su Supabase.</p>':''}
+ V.innerHTML=`<div class="hrow agh"><h2>${typeof PGICO!=='undefined'?PGICO.html('i-agenda','ico-agenda'):''} Agenda</h2>${tFab(can)}</div>${DB.tablesMissing?'<p class="warn">Tabella «tables» non ancora creata su Supabase.</p>':''}
  <div class="agdays" role="tablist" aria-label="Giorni">${days.map(d=>`<button type="button" class="chip pick${d===S.date?' on':''}" data-d="${d}">${d===oggi?'Oggi':esc(UX_d(d))}${nOpen(d)?` · ${nOpen(d)}`:''}</button>`).join('')}<button type="button" class="chip pick agcal" id="agcal" aria-label="Scegli un'altra data"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.8"/><rect x="7" y="2.5" width="1.8" height="5" rx=".8" fill="currentColor"/><rect x="15.2" y="2.5" width="1.8" height="5" rx=".8" fill="currentColor"/></svg></button><input type="date" id="sd" lang="it" min="${oggi}" value="${S.date}" class="agdi" tabindex="-1" aria-hidden="true"></div>
  ${(()=>{const fLab=(typeof TT!=='undefined'&&TT.t)?TT.t('filtro'):'Tipo di tavolo',tutto=(typeof TT!=='undefined'&&TT.t)?TT.t('tutto'):'Tutto',cur=tipoF&&tipiAtt.find(x=>x.id===tipoF),curLab=cur?((cur.icona||'')+' '+cur.nome).trim():tutto;
   if(tipiAtt.length>3)return `<div class="agtf agtf-dd" id="agtf"><button type="button" class="chip pick on" id="agtipobtn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(fLab)}">Tipo: ${esc(curLab)} ▾</button></div>`;
   if(tipiAtt.length>1)return `<div class="agtf" id="agtf" role="tablist" aria-label="${esc(fLab)}"><button type="button" class="chip pick${tipoF?'':' on'}" data-tf="" aria-selected="${tipoF?'false':'true'}">${esc(tutto)}</button>${tipiAtt.map(x=>`<button type="button" class="chip pick${tipoF===x.id?' on':''}" data-tf="${esc(x.id)}" aria-selected="${tipoF===x.id?'true':'false'}">${esc((x.icona||'')+' '+x.nome)}</button>`).join('')}</div>`;
   return ''})()}
- <div id="tl">${days.map(d=>`<section class="agsec" data-day="${d}"${d===S.date?'':' hidden'}>`+head(d)+(by(d).map(card).join('')||(can?`<div class="agnone"><p>Nessun tavolo stasera: apri tu il primo.</p><button type="button" class="p agnew">Apri un tavolo</button></div>`:`<p class="muted agnone">Nessun tavolo stasera.</p>`))+'</section>').join('')}</div>${tFab(can)}`;
+ <div id="tl">${days.map(d=>`<section class="agsec" data-day="${d}"${d===S.date?'':' hidden'}>`+head(d)+(by(d).map(card).join('')||(can?`<div class="agnone"><p>Nessun tavolo stasera: apri tu il primo.</p><button type="button" class="p agnew">Apri un tavolo</button></div>`:`<p class="muted agnone">Nessun tavolo stasera.</p>`))+'</section>').join('')}</div>`;
  // v41.8.1 — si vede solo il giorno scelto (prima: elenco unico + scroll, che con pochi tavoli lasciava in vista quelli di oggi)
  const go2=d=>{S.date=d;window._eve=d;const hk='serata/'+d;window._curKey=hk;if(location.hash.slice(1)!==hk)location.hash=hk;V.querySelectorAll('.agdays [data-d]').forEach(b=>{const on=b.dataset.d===d;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});V.querySelectorAll('#tl .agsec').forEach(x=>x.hidden=x.dataset.day!==d)};
  V.querySelectorAll('.agdays [data-d]').forEach(b=>b.onclick=()=>go2(b.dataset.d));
@@ -445,7 +445,7 @@ async config(){if(!adminMode()||isMod()){V.innerHTML='<div class="card"><p class
  const fld=(k,l,ph,max,h)=>`<label for="cf-${k}"><span class="kw">${l}</span>${h?` <span class="muted sm">${h}</span>`:''}</label><input id="cf-${k}" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(v[k])}">`;
  const logo=(k,l,h)=>`<label><span class="kw">${l}</span> <span class="muted sm">${h}</span></label><div class="cflogo"><span class="cfimg${k==='logo_barra'?' dk':''}" id="cfi-${k}">${v[k]?'<img alt="" src="'+esc(v[k])+'">':'—'}</span><input type="file" id="cff-${k}" accept="image/svg+xml,image/png,image/jpeg,image/webp"><button class="s" data-cfx="${k}" type="button">Rimuovi</button></div>`;
  V.innerHTML=`<div class="hrow"><h2>⚙️ Configurazione</h2></div><p class="muted sm">ⓘ Nome, motto e colori valgono per tutti i soci. Solo gli admin possono cambiarli.</p>
- <div class="card"><h3>Associazione</h3>${fld('nome','Nome','PerGioco',40,'obbligatorio')}${fld('motto','Motto','Gioca, prenota, condividi',80)}${fld('citta','Città','Ragusa',40)}${fld('instagram','Instagram','pergiocoets',30,'senza @')}${fld('email','Email contatto','info@…',120)}</div>
+ <div class="card"><h3>Associazione</h3>${fld('nome','Nome',CFG.nome,40,'obbligatorio')}${fld('motto','Motto','Gioca, prenota, condividi',80)}${fld('citta','Città',CFG.citta,40)}${fld('instagram','Instagram',CFG.instagram,30,'senza @')}${fld('email','Email contatto','info@…',120)}</div>
  <div class="card"><h3>Logo</h3>${logo('logo_barra','Logo per la barra','chiaro, su sfondo scuro')}${logo('logo','Logo completo','a colori, su sfondo chiaro')}<p class="muted sm">ⓘ SVG, PNG, JPG o WebP, massimo ~110 KB.</p></div>
  <div class="card"><h3>Colori</h3>${C.map(([k,l,h])=>`<div class="cfcol"><input type="color" id="cfc-${k}" value="${esc(v.colori[k])}"><label for="cfc-${k}"><span class="kw">${l}</span>${h?`<br><span class="muted sm">${h}</span>`:''}</label><code id="cfh-${k}">${esc(v.colori[k])}</code></div>`).join('')}
  <div class="cfprev" id="cfprev"><div class="cfbar"><b id="cfpn"></b><small id="cfpm"></small></div><div class="cfbody"><button class="p" type="button">Pulsante</button> <span class="kw">parola chiave</span> <a href="#" onclick="return false">collegamento ▸</a></div></div>
@@ -461,7 +461,7 @@ async config(){if(!adminMode()||isMod()){V.innerHTML='<div class="card"><p class
  <p class="muted sm">ⓘ Il testo lo vedono i soci alla registrazione e al primo accesso. Solo gli admin lo modificano. Pubblicando una nuova versione, tutti dovranno accettarla di nuovo.</p>
  <p class="muted sm" id="priv-bozza-note">C'è una bozza già preparata, non in vigore. I soci non devono riaccettarla finché un admin non pubblica una nuova versione, e solo dopo il via del Direttivo.</p>
  <button class="s" type="button" id="priv-bozza">Carica la bozza nell'editor</button>
- <label for="priv-tit">Titolare del trattamento</label><input id="priv-tit" maxlength="200" placeholder="PerGioco APS">
+ <label for="priv-tit">Titolare del trattamento</label><input id="priv-tit" maxlength="200" placeholder="${esc(CFG.nomeCompleto)}">
  <label for="priv-tx">Testo dell'informativa</label><textarea id="priv-tx" maxlength="20000" rows="14"></textarea>
  <p class="muted sm" id="priv-now">Versione in vigore: —</p>
  <button class="p" type="button" id="priv-pub">Pubblica una nuova versione</button>
@@ -484,7 +484,7 @@ async altro(){const hp=await DB.hasPin();
  <button class="p" id="ex">⬇️ Esporta JSON</button><label>Importa un backup (sostituisce i dati attuali)</label><input type="file" id="im" accept="application/json"></div></div>
  <div class="hrow" id="pth" hidden><h2 id="pt">🔒 Pannello admin</h2></div><div class="card" id="adm"></div><div class="card muted">Associazione ${esc(BRAND.v.nome)}${BRAND.v.citta?' · '+esc(BRAND.v.citta):''} · v${APP_VERSION}</div>`;
  
- $('#ex').onclick=async()=>{const b=new Blob([await DB.export()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pergioco-backup-'+romeToday()+'.json';a.click()};
+ $('#ex').onclick=async()=>{const b=new Blob([await DB.export()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=CFG.slug+'-backup-'+romeToday()+'.json';a.click()};
  $('#im').onchange=async e=>{const f=e.target.files[0];if(f&&f.size>IMP_MAX_MB*1048576)return modal(`⚠️ Il file è troppo grande (massimo ${IMP_MAX_MB} MB).`,{cancel:false});if(!f||!await ask('Sostituire tutti i dati con il backup?'))return;try{await DB.import(await f.text());admin=false;toast('Backup importato');go('altro')}catch(err){toastErr(err,'BACKUP')}};
  const A=$('#adm');const R=!!DB.remote&&DB.status==='online';
  if(R&&!admin){admin=await DB.remote.isAdmin();drawModeBtn()}
@@ -557,7 +557,7 @@ async altro(){const hp=await DB.hasPin();
    rs.forEach(r=>{const hit=v?r.dataset.q.includes(v):r.dataset.new==='1';if(hit)tot++;r.hidden=!(hit&&k<MAXR);if(!r.hidden)k++});
    nn.textContent=v?(tot?(tot>MAXR?`${tot} soci trovati: ne mostro ${MAXR}, scrivi ancora per restringere.`:''):'Nessun socio trovato.'):(tot?`ⓘ Da collegare (${tot}): ${tot>MAXR?`i primi ${MAXR}. `:''}Scrivi nome o tessera per vedere anche i già collegati.`:'ⓘ Tutti i soci sono collegati. Scrivi nome o tessera per cercarne uno.')};
    q.oninput=f;f()}
-  const copy=async(t,m)=>{const msg=`Ciao ${m.nome}! Il tuo codice per registrarti all'app ${BRAND.v.nome} è ${t}\nApri https://app.pergioco.org/#profilo → Registrati`;try{await navigator.clipboard.writeText(msg);toast('Messaggio con il codice copiato')}catch(e){await askText('Copia il messaggio:',msg)}};
+  const copy=async(t,m)=>{const msg=`Ciao ${m.nome}! Il tuo codice per registrarti all'app ${BRAND.v.nome} è ${t}\nApri ${APP_LINK}/#profilo → Registrati`;try{await navigator.clipboard.writeText(msg);toast('Messaggio con il codice copiato')}catch(e){await askText('Copia il messaggio:',msg)}};
   A.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>copy(C.get(b.dataset.cc).code,ms.find(m=>m.id===b.dataset.cc)));
   A.querySelectorAll('[data-cg]').forEach(b=>b.onclick=async()=>{const id=b.dataset.cg;if(C.get(id)&&!await ask('Generare un nuovo codice? Quello vecchio smette di funzionare.'))return;try{const c=await DB.remote.newCode(id);await copy(c,ms.find(m=>m.id===id));drawAcc()}catch(e){toastErr(e,'SOCI')}});
   A.querySelectorAll('[data-me]').forEach(b=>b.onclick=async()=>{if(!await ask('Collegare il tuo account a '+mn(b.dataset.me)+'?'))return;try{await DB.remote.setLink(b.dataset.me,myUid);toast('Account collegato');go('altro')}catch(e){toastErr(e,'SOCI')}});
@@ -638,7 +638,7 @@ async profilo(){const id=window._pv;const gs=await DB.games(),ms=await DB.member
    $('#smg').onclick=async()=>{const id=$('#sm').value;if(!id)return toast('Scegli la tua scheda');try{await DB.remote.setLink(id,u.id);toast('Account collegato 🎉');go('profilo')}catch(e){toastErr(e,'PROF')}};return}
   V.innerHTML=`<h2>Profilo</h2><div class="card"><p class="muted">Questo account non è collegato a nessuna scheda socio. Chiedi a un admin un codice e registrati con quello.</p></div>${out}`;return bindOut()}
  const AV=['🎲','🐉','🧙','🦊','🐺','🦁','🐙','🤖','👑','🧩','⚔️','🛡️','🚀','🌟','🍀','🎩'],CO=[BRAND.v.colori.primario,BRAND.v.colori.secondario,'#1e7a43','#b3261e','#c46a00','#6a1b9a','#00796b','#455a64'];let av=me.avatar||'',co=me.color||'',fotoFile=null,fotoOff=false;
- V.innerHTML=`<h2>Il mio profilo</h2>`+profileHtml(me,ctx,ms,gs)+`<details class="card" id="ed"><summary><b>✏️ Modifica profilo</b></summary>
+ V.innerHTML=`<h2>Il mio profilo</h2>`+profileHtml(me,ctx,ms,gs)+`<details class="card" id="ed"><summary><b>Modifica profilo</b></summary>
  <label>Soprannome</label><input id="es" maxlength="40" value="${esc(me.soprannome||'')}"><label>Foto profilo</label><div class="pfoto" id="efotoBox"><input type="file" id="efoto" accept="image/jpeg,image/png,image/webp" hidden><button type="button" class="s" id="efotogo">Scegli foto</button><button type="button" class="s" id="efotodel"${me.photoUrl?'':' hidden'}>Rimuovi foto</button><p class="muted sm">JPEG, PNG o WebP, massimo 5 MB. Verrà ritagliata in un quadrato.</p></div>
  <label>Avatar</label><div class="avs" id="eav"><button data-a="" class="${av?'':'on'}">Aa</button>${AV.map(a=>`<button data-a="${a}" class="${a===av?'on':''}">${a}</button>`).join('')}</div>
  <label>Colore</label><div class="avs" id="eco">${CO.map(c=>`<button data-c="${c}" class="${c===co?'on':''}" style="background:${c}"></button>`).join('')}</div>
@@ -646,10 +646,11 @@ async profilo(){const id=window._pv;const gs=await DB.games(),ms=await DB.member
  <p class="muted">Nome, cognome e tessera li modifica solo un admin.</p><button class="p" id="esv">Salva</button></details>${out}`;bindOut();
  {const hero=V.querySelector('.card.prof'),ed=$('#ed');if(hero&&ed){hero.after(ed);ed.querySelector('summary').hidden=true;
   const row=hero.querySelector('.row'),avEl=row&&row.firstElementChild,nm=hero.querySelector('.pname');
-  const tog=()=>{ed.open=!ed.open;pb.setAttribute('aria-expanded',ed.open);ab.setAttribute('aria-expanded',ed.open);pb.textContent=ed.open?'✕ Chiudi':'✏️ Modifica';if(ed.open){ed.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>$('#es').focus({preventScroll:true}),150)}};
+  const paintEdit=on=>{pb.replaceChildren();if(on)pb.append(document.createTextNode('✕ Chiudi'));else{if(typeof PGICO!=='undefined')pb.append(PGICO.el('i-matita','ico-matita'));pb.append(document.createTextNode('Modifica'))}};
+  const tog=()=>{ed.open=!ed.open;pb.setAttribute('aria-expanded',ed.open);ab.setAttribute('aria-expanded',ed.open);paintEdit(ed.open);if(ed.open){ed.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>$('#es').focus({preventScroll:true}),150)}};
   const ab=document.createElement('button');ab.type='button';ab.className='avedit';ab.setAttribute('aria-label','Modifica profilo (avatar)');ab.setAttribute('aria-controls','ed');ab.title='Modifica profilo';
-  if(avEl){avEl.replaceWith(ab);ab.append(avEl);ab.insertAdjacentHTML('beforeend','<span class="avpen" aria-hidden="true">✏️</span>')}
-  const pb=document.createElement('button');pb.type='button';pb.className='s pedit';pb.id='pedit';pb.setAttribute('aria-controls','ed');pb.textContent='✏️ Modifica';
+  if(avEl){avEl.replaceWith(ab);ab.append(avEl);const pen=document.createElement('span');pen.className='avpen';pen.setAttribute('aria-hidden','true');if(typeof PGICO!=='undefined')pen.append(PGICO.el('i-matita','ico-matita'));ab.append(pen)}
+  const pb=document.createElement('button');pb.type='button';pb.className='s pedit';pb.id='pedit';pb.setAttribute('aria-controls','ed');if(typeof PGICO!=='undefined')pb.append(PGICO.el('i-matita','ico-matita'));pb.append(document.createTextNode('Modifica'));
   (nm?nm.parentNode:row||hero).after(pb);ab.onclick=tog;pb.onclick=tog;ed.open=false;pb.setAttribute('aria-expanded','false');ab.setAttribute('aria-expanded','false')}}
  $('#eav').onclick=e=>{const b=e.target.closest('button');if(!b)return;av=b.dataset.a;$('#eav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#eco').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.c;$('#eco').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -757,7 +758,7 @@ window._rtk=0;const routeKey=v=>v==='profilo'&&window._pv?'profilo/'+encodeURICo
 const routeParse=h=>{const [v,id]=String(h||'').replace(/^#/,'').split('/');let d=null;try{d=id?decodeURIComponent(id).slice(0,64):null}catch(e){}return{v,id:d}};
 function go(v){if(typeof ACC!=='undefined'&&ACC.bloccaApp())return ACC.showBlocco();drawOutBtn();if(!BRAND.loaded&&!BRAND._p)BRAND._p=BRAND.load().finally(()=>BRAND._p=null);if(!MOD.loaded&&!MOD._p)MOD._p=MOD.load().finally(()=>MOD._p=null);if(!TXT.loaded&&!TXT._p)TXT._p=TXT.load().finally(()=>TXT._p=null);if(v==='libri'&&!MOD.on('libri'))v='altro';if(document.body.classList.contains('gate'))return gate();if(!views[v])v='ludoteca';if(STAFF_VIEWS.includes(v)&&!adminMode()){toast('🔒 Pagina riservata allo staff');v='ludoteca'}if(v==='importbgg'&&typeof isMod==='function'&&isMod()){toast('🔒 Solo gli admin possono importare i giochi');v='altro'}document.querySelectorAll('.gpg').forEach(o=>o.remove());for(let i=_bk.length-1;i>=0;i--)if(_bk[i]._gpg)_bk.splice(i,1);document.querySelectorAll('nav button').forEach(b=>{const nav=v==='gioco'?'ludoteca':(v==='eventi'||v==='stasera')?'serata':v==='partita'?'record':(v==='profilo'&&window._pv)?'giocatori':v;const on=b.dataset.v===nav;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});{const ab=document.getElementById('avbtn');if(ab)ab.classList.toggle('on',v==='altro'||v==='miepartite'||(v==='profilo'&&!window._pv)||STAFF_VIEWS.includes(v))}window._cur=v;if(v==='serata'&&window._ser&&isoOk(window._ser.date))window._eve=window._ser.date;const hk=routeKey(v);window._curKey=hk;if(location.hash.slice(1)!==hk)location.hash=hk;const tk=++window._rtk;window._rtAt=Date.now();
  let to;const lim=new Promise((_,rj)=>{to=setTimeout(()=>rj(new Error('timeout')),12000)});
- Promise.race([XP.ensure().then(()=>views[v]()),lim]).then(()=>{clearTimeout(to);if(tk===window._rtk){window._rtAt=0;if(typeof ACC!=='undefined')ACC.mountBanner()}}).catch(e=>{clearTimeout(to);if(tk!==window._rtk)return;window._rtAt=0;if(e&&e.message==='timeout'){XP.p=null;if(!window._rtRetry){window._rtRetry=1;return go(v)}}window._rtRetry=0;console.error(e);V.innerHTML=`<div class="card"><h3>⚠️ Errore nel caricamento</h3><p class="muted">${esc(e&&e.message||e)}</p><button class="p" data-act="reload">Ricarica</button></div>`});scrollTo(0,0)}
+ Promise.race([XP.ensure().then(()=>views[v]()),lim]).then(()=>{clearTimeout(to);if(tk===window._rtk){window._rtDone=tk;window._rtAt=0;if(typeof ACC!=='undefined')ACC.mountBanner()}else if(window._rtDone===window._rtk&&window._cur){/* v41.24 (B): una scheda lenta finita DOPO quella scelta può averla sovrascritta: si ridisegna quella scelta */go(window._cur)}}).catch(e=>{clearTimeout(to);if(tk!==window._rtk)return;window._rtAt=0;if(e&&e.message==='timeout'){XP.p=null;if(!window._rtRetry){window._rtRetry=1;return go(v)}}window._rtRetry=0;console.error(e);V.innerHTML=`<div class="card"><h3>⚠️ Errore nel caricamento</h3><p class="muted">${esc(e&&e.message||e)}</p><button class="p" data-act="reload">Ricarica</button></div>`});scrollTo(0,0)}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){window._pv=window._gid=window._eve=window._evid=null;if(b.dataset.v==='serata')window._ser=null;go(b.dataset.v)}};
 addEventListener('hashchange',()=>{if(document.body.classList.contains('gate'))return;const{v}=applyRoute(location.hash);if(window._curKey!==location.hash.slice(1))go(views[v]?v:'ludoteca')});
 // v39.1: ritorno all'app (bfcache Android, cronologia, altre app): se la vista è vuota o bloccata la ridisegno
@@ -799,7 +800,7 @@ views.gioco=async function(){const id=window._gid;const gs=await DB.games(),ps=a
  document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.mbox,.sheet')&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>e.target.scrollIntoView({block:'center'}),300)});
 })();
 // v33: statistiche personali (stats.js caricato solo quando serve)
-function loadStats33(){return window.StatsV33?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='stats.js?v=41.20';s.onload=r;s.onerror=()=>j(new Error('stats.js non caricato'));document.head.append(s)})}
+function loadStats33(){return window.StatsV33?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='stats.js?v=41.24.8';s.onload=r;s.onerror=()=>j(new Error('stats.js non caricato'));document.head.append(s)})}
 {const _pf=views.profilo;views.profilo=async(...a)=>{await _pf(...a);try{const ms=await DB.members(),u=DB.remote&&DB.status==='online'?await DB.remote.user():null,myId=u&&u.id;let m,own=false;
  if(window._pv){m=ms.find(x=>x.id===window._pv);own=!!(m&&myId&&m.userId===myId)}else{m=myId?ms.find(x=>x.userId===myId):null;own=!!m}
  const staff=adminMode();if(!m||!(own||staff||m.statsPub)||!V.querySelector('.card.prof'))return;
@@ -813,8 +814,8 @@ function loadStats33(){return window.StatsV33?Promise.resolve():new Promise((r,j
 {const _rc=views.record;views.record=async(...a)=>{await _rc(...a);try{const gs=await DB.games(),ps=pf(await DB.plays()),gc=Stats.gameCounts(gs,ps).filter(x=>x.n);if(!gc.length)return;
  const d=document.createElement('details');d.className='card';d.id='rgames';d.innerHTML=`<summary><b>🎲 Statistiche per gioco</b> <span class="muted">(${gc.length})</span></summary>${gc.map(x=>`<button type="button" class="stlink rgl" data-rg="${esc(x.game.id)}"><span>${esc(x.game.name)}</span><span class="muted">${x.n} ▸</span></button>`).join('')}`;V.append(d);
  d.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const id=b.dataset.rg;if(id)openGame(id)})}catch(e){console.warn('record giochi',e)}}}
-// v39.2 — «+» flottante Agenda > Tavoli, visibile a tutti i soci che possono aprire un tavolo
-function tFab(can){return can?'<button type="button" id="tfab" class="gfab" aria-label="Apri un tavolo" title="Apri un tavolo">+</button>':''}
+// v39.2 — pulsante «Apri un tavolo» (dal v41.24 B in testa all'Agenda, non più «+» flottante), visibile a tutti i soci che possono aprire un tavolo
+function tFab(can){return can?'<button type="button" id="tfab" class="s agopen" aria-label="Apri un tavolo" title="Apri un tavolo">'+(typeof PGICO!=='undefined'?PGICO.html('i-piu','ico-piu'):'')+' Apri un tavolo</button>':''}
 function tFabGo(){if(typeof ACC!=='undefined'&&!ACC.guardAzioni())return;if(typeof window._agNew==='function')window._agNew()}
 const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 function agLbl(d){if(!isoOk(d))return'';const x=new Date(d+'T12:00');return GIORNI[x.getDay()]+' '+x.getDate()+' '+MESIL[x.getMonth()]+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'')}

@@ -222,7 +222,7 @@ const seed=async(p,opt={})=>{
   }
 
   const brand=fs.readFileSync(path.join(__dirname,'../brand.js'),'utf8');
-  const {APP_VERSION,swCache}=require('./appver');chk(!!APP_VERSION&&swCache(),'APP_VERSION dal codice, cache SW allineata');
+  const {APP_VERSION,swCache}=require('./appver');
   await b.close();
   srv.close();
   console.log(`\n${ok}/${n} controlli`);

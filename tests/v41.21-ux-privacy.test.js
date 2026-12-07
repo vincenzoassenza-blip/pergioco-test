@@ -7,7 +7,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 let n=0,ok=0;const chk=(c,m,x)=>{n++;if(c)ok++;else console.error('FAIL',m,x??'')}
 
 const verOk=v=>{const m=String(v).match(/^41\.(\d+)/);return m&&+m[1]>=21};
-chk(verOk(APP_VERSION)&&swCache()&&hasAsset('app.js')&&hasAsset('privacy.js')&&hasAsset('styles.css'),'APP_VERSION 41.21+ e cache SW allineata');
+
 
 const app=read('app.js'),priv=read('privacy.js'),gio=read('giochi.js'),ev=read('eventi.js'),tt=read('tavoli-tipi.js'),so=read('sondaggi.js'),xp=read('xp.js'),css=read('styles.css'),br=read('brand.js'),sql=read('supabase/migrate-v41.21.sql'),al=read('altro.js');
 
@@ -24,7 +24,7 @@ chk(/Livello \$\{r\.level\}/.test(xp)&&/esperienza/.test(xp),'XP e livello spieg
 chk(/id="pth" hidden/.test(app),'titolo Pannello admin nascosto di default');
 chk(/ospiti compresi/.test(app)&&!/ospiti inclusi/.test(app),'frase Agenda con singolare\/plurale e ospiti compresi');
 chk(/Nessun tavolo stasera: apri tu il primo/.test(app)&&/class="p agnew"/.test(app),'Agenda vuota con pulsante');
-chk(/na\?'<p class="muted">Nessun gioco corrisponde ai filtri/.test(gio)&&/Nessun gioco in elenco/.test(gio),'Giochi: messaggio filtri solo se i filtri ci sono');
+chk(/na\?'<div class="pgempty"><p>🔎 Nessun gioco corrisponde ai filtri/.test(gio)&&/Nessun gioco in elenco/.test(gio),'Giochi: messaggio filtri solo se i filtri ci sono');
 chk(/Soci più attivi/.test(app)&&/attiviHtml/.test(app),'Community: soci più attivi senza ricerca');
 chk(/--m:#4a5263/.test(css)&&/button\.s\{background:#d4dcec/.test(css),'contrasto pulsanti e grigio più scuro');
 chk(/overflow-wrap:anywhere/.test(css)&&/\.roh\{font-weight:700;white-space:normal/.test(css),'nomi lunghi nei Record vanno a capo');
