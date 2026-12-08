@@ -1180,5 +1180,8 @@ button .ico,.toast .ico,.mdl .ico,summary .ico,label .ico,h1 .ico,h3 .ico,h4 .ic
 .cmprop:not(.off) .ico{color:#fff;--ic-fill:.3}
 .cmprop.off .ico{color:inherit}
 
+/* v41.26.4 — pallino «nuovo evento» sull'icona Agenda (si toglie quando il socio apre la pagina dell'evento) */
+nav button .navdot{position:absolute;top:6px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#d93025;border:2px solid #fff;pointer-events:none;box-sizing:content-box}
+
 /* Banner fisso dell'ambiente di test */
 #pg-test-banner{position:sticky;top:0;z-index:30;background:#b45309;color:#fff;text-align:center;font-weight:800;font-size:13px;letter-spacing:.04em;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));box-shadow:0 1px 0 rgba(0,0,0,.15)}
