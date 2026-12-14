@@ -1309,5 +1309,10 @@ nav#tabs button>span{align-self:center;text-align:center;margin-left:0;margin-ri
 /* v41.27.5 — Sfida equilibrata: riga sul numero di giocatori ideale (da BGG) */
 .cwz-fit{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ok)}.cwz-fit.rec{color:var(--b2)}.cwz-fit.no{color:var(--err)}
 
+/* v41.28.0 — avviso allo staff: database non aggiornato */
+.pgdbavv{position:fixed;left:8px;right:8px;bottom:84px;z-index:9998;display:flex;gap:10px;align-items:flex-start;background:#7a4a00;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.pgdbavv span{flex:1}
+.pgdbavv button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:32px}
+
 /* Banner fisso dell'ambiente di test */
 #pg-test-banner{position:sticky;top:0;z-index:30;background:#b45309;color:#fff;text-align:center;font-weight:800;font-size:13px;letter-spacing:.04em;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));box-shadow:0 1px 0 rgba(0,0,0,.15)}
