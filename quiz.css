@@ -505,3 +505,54 @@
 .qz-phone .qz-imgbox.qz-pin-grande{flex:1 1 0;min-height:140px;width:100%;height:auto;overflow:hidden}
 .qz-phone .qz-imgbox.qz-pin-grande .qzpin{max-width:100%;max-height:100%}
 .qz-phone .qz-imgbox.qz-pin-grande .qzpin img{max-width:100%;max-height:100%}
+
+/* v41.39.3 — Telefono: l'immagine delle domande (scelta, stima, ordinamento…) prende lo spazio che resta senza mandare fuori schermo domanda, opzioni, stima e bottoni (misure da adattaPinGrande) */
+.qz-phone:has(.qz-img-grande){overflow:hidden}
+.qz-phone:has(.qz-img-grande) .qz-body{min-height:0;overflow:hidden}
+.qz-phone .qz-body:has(> .qz-img-grande) > .qz-opts{flex:0 0 auto}
+.qz-phone .qz-imgbox.qz-img-grande{flex:1 1 0;min-height:64px;width:100%;height:auto;overflow:hidden}
+.qz-phone .qz-imgbox.qz-img-grande>img{max-width:100%;max-height:100%}
+/* v41.39.3 — telefoni bassi: spazi più stretti quando c'è un'immagine, così immagine, opzioni/stima/ordine e bottone stanno in una schermata */
+@media (max-height:700px){
+ .qz-phone .qz-body:has(> .qz-img-grande){gap:6px;padding:6px 10px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-dhead{min-height:56px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-help{padding:5px 10px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-ord{gap:6px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-ordi{min-height:46px;padding:4px 10px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-stima{gap:4px}
+ .qz-phone .qz-imgbox.qz-img-grande{min-height:48px}
+}
+/* v41.39.3 — telefoni bassi con Stima e immagine: layout in colonna, comandi più compatti, così l'immagine resta a tutta larghezza e tutto (aiuto, valore, cursore, bottoni) sta in una schermata */
+@media (max-height:700px){
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) > .qz-help{font-size:12px;line-height:1.25;padding:4px 8px}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima{gap:2px}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima-v input[type=number]{font-size:28px;padding:2px 8px}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima input[type=range].qz-stima-sl{height:38px;margin-top:0}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima-btns{margin-top:0}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima-btns .qz-pm{width:44px;min-width:44px;height:44px;min-height:44px;font-size:24px}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) .qz-stima-btns .qz-pm10{width:54px;min-width:54px;font-size:17px}
+ .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) > .qz-btn, .qz-phone .qz-body:has(> .qz-img-grande):has(> .qz-stima) > button{min-height:48px}
+}
+/* v41.39.3 — telefoni bassi con Ordinamento e immagine: righe più compatte per lasciare spazio all'immagine e al bottone */
+@media (max-height:700px){
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-ordi{min-height:40px;padding:2px 8px}
+ .qz-phone .qz-body:has(> .qz-img-grande) .qz-ordi .qz-btn, .qz-phone .qz-body:has(> .qz-img-grande) .qz-ordi button{min-height:36px}
+ .qz-phone .qz-body:has(> .qz-img-grande) > .qz-help{font-size:13px}
+}
+@media (max-height:700px){
+ .qz-phone .qz-body:has(> .qz-img-grande) > .qz-opts .qz-opt{min-height:58px;height:58px;padding:6px 10px}
+}
+/* v41.39.3 — Proiettore: domanda Ordinamento con immagine, l'immagine lascia spazio ai 4 elementi anche a 1280×720 */
+.qz-proj:has(.qz-ord) .qz-mid .qz-imgbox img{max-height:min(34vh,330px)}
+@media (max-height:800px){.qz-proj:has(.qz-ord) .qz-mid .qz-imgbox img{max-height:min(22vh,170px)}.qz-proj:has(.qz-ord) .qz-ord{gap:6px}.qz-proj:has(.qz-ord) .qz-ordi{min-height:44px;padding:4px 12px}}
+/* v41.39.3 — telefoni bassi, Stima con immagine verticale: immagine a sinistra, comandi a destra, così l'immagine resta leggibile */
+@media (max-height:700px) and (max-width:700px){
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima){display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-auto-rows:min-content;align-content:start;column-gap:8px}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) > *{grid-column:1 / -1}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) > .qz-img-grande{grid-column:1;grid-row:3 / span 3;align-self:stretch;min-height:0}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) > .qz-help,
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) > .qz-stima{grid-column:2}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns{flex-wrap:nowrap;gap:4px}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns .qz-pm{width:40px;min-width:40px;height:42px;min-height:42px}
+ .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns .qz-pm10{width:46px;min-width:46px;font-size:16px}
+}

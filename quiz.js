@@ -122,7 +122,7 @@ const QUIZ=(()=>{
  function coriandoli(anim){if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches)return '';const cs=['#E5484D','#2563EB','#E59500','#10B981','#f2b134','#fff'];let s='<div class="qz-conf" aria-hidden="true">';
   for(let i=0;i<60;i++)s+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cs[i%cs.length]+';animation-delay:'+(2.3+Math.random()*1.4).toFixed(2)+'s"></i>';return s+'</div>'}
  function classificaHtml(cl,max){return '<div class="qz-list">'+(cl||[]).slice(0,max||10).map(x=>'<div class="'+(x.io?'io':'')+'"><span class="qz-lr">'+avHtml(x,'qz-av-sm')+'<span>'+x.pos+'. '+esc(x.nome)+'</span></span><span>'+x.punteggio+'</span></div>').join('')+'</div>'}
- async function imgHtml(d){if(!d||!d.immagine)return '';const u=await IMG.url(d.immagine);if(!u)return '';return '<div class="qz-imgbox"><img src="'+esc(u)+'" alt="" class="'+(d.tipo==='immagine_svelamento'?'qz-svela':'')+'"></div>'}
+ async function imgHtml(d,grande){if(!d||!d.immagine)return '';const u=await IMG.url(d.immagine);if(!u)return '';return '<div class="qz-imgbox'+(grande?' qz-img-grande':'')+'"><img src="'+esc(u)+'" alt="" class="'+(d.tipo==='immagine_svelamento'?'qz-svela':'')+'"></div>'}
  function secondiRimasti(st){const d=st.domanda;if(!d||!st.aperta_il)return null;const off=V.scadOff||0;const pass=(Date.now()+off-new Date(st.aperta_il).getTime())/1000;return Math.max(0,Math.ceil(d.secondi_guida-pass))}
  function tick(){if(!V||!V.st)return;const st=V.st;if(st.ora&&V.scadOff===undefined){}
   const t=V.el.querySelector('.qz-timer');if(t&&st.domanda){const r=secondiRimasti(st);const p=Math.max(0,Math.min(100,r/st.domanda.secondi_guida*100));t.style.setProperty('--p',p.toFixed(1));t.querySelector('b').textContent=r;t.classList.toggle('fine',r===0);
@@ -159,9 +159,9 @@ const QUIZ=(()=>{
    const x=Math.round(pct((ev.clientX-r.left)/r.width*100)*100)/100,y=Math.round(pct((ev.clientY-r.top)/r.height*100)*100)/100;dopo(x,y,w)}}
  // v41.39.2: sul telefono l'immagine del Pin cresce fino allo spazio disponibile (larghezza e altezza sopra «Invia»), mantenendo le proporzioni.
  // Il riquadro <img> coincide sempre con l'immagine disegnata, quindi le coordinate percentuali del pin restano corrette.
- function adattaPinGrande(root){if(!root)return;root.querySelectorAll('.qz-imgbox.qz-pin-grande').forEach(box=>{const im=box.querySelector('.qzpin img');if(!im)return;
+ function adattaPinGrande(root){if(!root)return;root.querySelectorAll('.qz-imgbox.qz-pin-grande,.qz-imgbox.qz-img-grande').forEach(box=>{const im=box.querySelector('.qzpin img, :scope > img');if(!im)return;
   const fit=()=>{if(!im.naturalWidth||!im.naturalHeight)return;const cs=getComputedStyle(box);const aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-   if(aw<=0||ah<=0)return;const sc=Math.min(aw/im.naturalWidth,ah/im.naturalHeight);im.style.width=Math.floor(im.naturalWidth*sc)+'px';im.style.height=Math.floor(im.naturalHeight*sc)+'px'};
+   if(aw<=0||ah<=0)return;box.classList.toggle('qz-img-vert',im.naturalHeight>im.naturalWidth);const sc=Math.min(aw/im.naturalWidth,ah/im.naturalHeight);im.style.width=Math.floor(im.naturalWidth*sc)+'px';im.style.height=Math.floor(im.naturalHeight*sc)+'px'};
   if(im.complete)fit();else im.addEventListener('load',fit,{once:true});
   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!box.isConnected){ro.disconnect();return}fit()});ro.observe(box)}})}
  function segnaPin(w,x,y){w.querySelectorAll('.qzpin-mio').forEach(e=>e.remove());const i=document.createElement('i');i.className='qzpin-mio';i.style.left=x+'%';i.style.top=y+'%';w.append(i)}
@@ -649,7 +649,7 @@ const QUIZ=(()=>{
     (st.modalita_squadre?squadreLobbyHtml(st,false):'<div class="qz-lobby">'+(st.partecipanti||[]).map(p=>lobbyChip(p)).join('')+'</div>');
   else if(st.stato==='domanda_aperta'&&d){const mia=haRisposto(d);if(V.selD!==d.id){V.selD=d.id;V.sel=new Set();V.sc='normale'}
    b='<div class="qz-dhead">'+timerHtml()+'<div class="qz-dhead-t qz-tipo-banner'+(anim?' qz-anim':'')+'"><span class="qz-tag">Domanda '+(st.idx+1)+'/'+st.n_domande+' · '+esc(TIPI[d.tipo]||'')+'</span>'+(st.modalita_gioco==='forzieri'?'<span class="qz-tag qz-tag-forz">Forzieri</span>':st.modalita_gioco==='torre'?'<span class="qz-tag qz-tag-torre">Torre</span>':st.modalita_gioco==='copertina'?'<span class="qz-tag qz-tag-cop">Copertina</span>':'')+(st.modalita_precisione?'<span class="qz-tag qz-tag-prec">Precisione</span>':'')+(d.punti_doppi?'<span class="qz-tag">×2</span>':'')+(d.scommessa&&d.tipo!=='sondaggio'?'<span class="qz-tag">Scommessa</span>':'')+'</div></div>'+statoForzieriBadgeHtml(st)+
-    '<div class="qz-q">'+esc(d.testo)+'</div>'+(d.tipo==='pin'?'':(await imgHtml(d)));
+    '<div class="qz-q">'+esc(d.testo)+'</div>'+(d.tipo==='pin'?'':(await imgHtml(d,true)));
    if(!mia)b+=spiegazioneHtml(d,V.spieg)+scommessaHtml(d,V.sc);
    if(mia)b+='<div class="qz-msg ok">Risposta inviata! Aspetta che lo staff chiuda la domanda.</div>'+(speciale(d)?await specialePlay(st,d):tessere(d,{dis:true,mia:Array.isArray(d.mia_risposta)?d.mia_risposta.map(Number):[]}));
    else if(speciale(d))b+=await specialePlay(st,d);
