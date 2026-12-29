@@ -495,3 +495,13 @@
 @keyframes qzHexPop{0%{opacity:.4;transform:scale(.82)}65%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
 @media (max-width:860px){.qz-terr-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.qz-hex-anim{animation:none}}
+
+/* v41.39.2 — Lobby Regia: la regola globale input{width:100%} allargava i radio a tutta la scheda e spingeva titolo e descrizione fuori, a destra */
+.qz-mod-opt input[type=radio]{width:20px;height:20px;min-width:20px;max-width:20px;flex:0 0 20px;padding:0;margin:2px 0 0}
+.qz-mod-opt span{flex:1 1 auto;min-width:0}
+.qz-sqcalc label input[type=radio]{width:18px;height:18px;min-width:18px;max-width:18px;flex:0 0 18px;padding:0;margin:0}
+.qz-cop-op input[type=radio]{width:18px;height:18px;min-width:18px;max-width:18px;flex:0 0 18px;padding:0;margin:0}
+/* v41.39.2 — Pin sul telefono: l'immagine usa tutto lo spazio rimasto sopra «Invia il pin» (misure calcolate da adattaPinGrande) */
+.qz-phone .qz-imgbox.qz-pin-grande{flex:1 1 0;min-height:140px;width:100%;height:auto;overflow:hidden}
+.qz-phone .qz-imgbox.qz-pin-grande .qzpin{max-width:100%;max-height:100%}
+.qz-phone .qz-imgbox.qz-pin-grande .qzpin img{max-width:100%;max-height:100%}

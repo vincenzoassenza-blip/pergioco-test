@@ -154,9 +154,16 @@ const QUIZ=(()=>{
   if(opt.mio&&opt.mio.x!=null)s+='<i class="qzpin-mio" style="left:'+pct(opt.mio.x)+'%;top:'+pct(opt.mio.y)+'%"></i>';
   return s}
  async function pinHtml(d,opt){opt=opt||{};if(!d||!d.immagine)return '<div class="qz-msg">Immagine non disponibile.</div>';const u=await IMG.url(d.immagine);if(!u)return '<div class="qz-msg">Immagine non disponibile.</div>';
-  return '<div class="qz-imgbox"><div class="qzpin'+(opt.tocca?' tocca':'')+'"'+(opt.tocca?' data-pin role="button" aria-label="Tocca l\'immagine per mettere il pin"':'')+'><img src="'+esc(u)+'" alt="">'+pinSegni(d,opt)+'</div></div>'}
+  return '<div class="qz-imgbox'+(opt.grande?' qz-pin-grande':'')+'"><div class="qzpin'+(opt.tocca?' tocca':'')+'"'+(opt.tocca?' data-pin role="button" aria-label="Tocca l\'immagine per mettere il pin"':'')+'><img src="'+esc(u)+'" alt="">'+pinSegni(d,opt)+'</div></div>'}
  function legaPin(box,d,dopo){const w=box.querySelector('[data-pin]');if(!w)return;w.onclick=ev=>{const im=w.querySelector('img');const r=im.getBoundingClientRect();if(!r.width||!r.height)return;
    const x=Math.round(pct((ev.clientX-r.left)/r.width*100)*100)/100,y=Math.round(pct((ev.clientY-r.top)/r.height*100)*100)/100;dopo(x,y,w)}}
+ // v41.39.2: sul telefono l'immagine del Pin cresce fino allo spazio disponibile (larghezza e altezza sopra «Invia»), mantenendo le proporzioni.
+ // Il riquadro <img> coincide sempre con l'immagine disegnata, quindi le coordinate percentuali del pin restano corrette.
+ function adattaPinGrande(root){if(!root)return;root.querySelectorAll('.qz-imgbox.qz-pin-grande').forEach(box=>{const im=box.querySelector('.qzpin img');if(!im)return;
+  const fit=()=>{if(!im.naturalWidth||!im.naturalHeight)return;const cs=getComputedStyle(box);const aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+   if(aw<=0||ah<=0)return;const sc=Math.min(aw/im.naturalWidth,ah/im.naturalHeight);im.style.width=Math.floor(im.naturalWidth*sc)+'px';im.style.height=Math.floor(im.naturalHeight*sc)+'px'};
+  if(im.complete)fit();else im.addEventListener('load',fit,{once:true});
+  if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!box.isConnected){ro.disconnect();return}fit()});ro.observe(box)}})}
  function segnaPin(w,x,y){w.querySelectorAll('.qzpin-mio').forEach(e=>e.remove());const i=document.createElement('i');i.className='qzpin-mio';i.style.left=x+'%';i.style.top=y+'%';w.append(i)}
  function stimaVal(d,v){const c=d.config||{};const mn=+c.min||0,mx=c.max!=null?+c.max:100,st=+c.step||1;let x=v==null?mn:Math.max(mn,Math.min(mx,+v));
   x=mn+Math.round((x-mn)/st)*st;x=Math.max(mn,Math.min(mx,x));return +x.toFixed(6)}
@@ -209,7 +216,7 @@ const QUIZ=(()=>{
  // contenuto della domanda aperta per Pin, Stima e Ordinamento (telefono)
  async function specialePlay(st,d){const risp=haRisposto(d);let b='';
   if(d.tipo==='pin'){const mio=risp&&d.mia_risposta&&!Array.isArray(d.mia_risposta)?d.mia_risposta:(V.pinD===d.id?V.pin:null);
-   b+=await pinHtml(d,{tocca:!risp,mio});if(!risp)b+='<p class="qz-center qz-muted">'+(mio?'Pin messo: puoi toccare di nuovo per spostarlo.':'Tocca l\'immagine per mettere il pin.')+'</p><button class="qz-btn" data-qz-inv'+(mio?'':' disabled')+'>Invia il pin</button>'}
+   b+=await pinHtml(d,{tocca:!risp,mio,grande:true});if(!risp)b+='<p class="qz-center qz-muted">'+(mio?'Pin messo: puoi toccare di nuovo per spostarlo.':'Tocca l\'immagine per mettere il pin.')+'</p><button class="qz-btn" data-qz-inv'+(mio?'':' disabled')+'>Invia il pin</button>'}
   else if(d.tipo==='stima'){const v=risp&&d.mia_risposta&&d.mia_risposta.valore!=null?d.mia_risposta.valore:(V.stimaD===d.id?V.stima:null);
    b+=stimaHtml(d,v,risp);if(!risp)b+='<button class="qz-btn" data-qz-inv>Invia la stima</button>'}
   else if(d.tipo==='ordine'){if(V.ordD!==d.id){V.ordD=d.id;V.ord=d.opzioni.map((_,k)=>k)}
@@ -653,6 +660,7 @@ const QUIZ=(()=>{
   else if(st.stato==='conclusa')b=coriandoli(anim)+(await copProjHtml(st,anim))+territoriPlayHtml(st)+'<div class="qz-big">Quiz concluso!</div>'+(st.mia_posizione?'<div class="qz-msg">Sei al '+st.mia_posizione+'° posto · '+st.mio_punteggio+' punti · '+st.mie_giuste+' '+(st.mie_giuste===1?'risposta giusta':'risposte giuste')+'</div>':'')+
     (st.modalita_squadre&&st.podio_squadre?'<div class="qz-center"><b>Podio delle squadre</b></div>'+podioSquadre(st.podio_squadre,anim,st.squadre_calcolo,st.modalita_gioco)+classificaSquadreHtml(st.classifica_squadre||st.podio_squadre,st.squadre_calcolo,st.modalita_gioco):'')+podio(st.podio||st.classifica,anim);
   V.el.innerHTML=h+'<div class="qz-body">'+b+'</div>';
+  adattaPinGrande(V.el);
   legaSceltaSquadra();legaForzieriPlay(st);legaTorrePlay(st);legaCopPlay(st);
   const dd=st.domanda;
   if(st.stato==='domanda_aperta'&&dd&&!haRisposto(dd)){legaSpiegazione(V.el,dd,V.spieg);legaScommessa(V.el,()=>V.sc,v=>{V.sc=v});
