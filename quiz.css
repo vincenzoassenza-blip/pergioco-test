@@ -20,9 +20,8 @@
 .qz-timer{--p:100;width:clamp(90px,11vw,150px);aspect-ratio:1;border-radius:50%;margin:auto;display:grid;place-items:center;position:relative;
  background:conic-gradient(var(--qzg) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
 .qz-timer::before{content:'';position:absolute;inset:10%;border-radius:50%;background:var(--qz1)}
-.qz-timer b{position:relative;font-size:clamp(28px,4vw,56px)}
+.qz-timer b{position:relative;font-size:clamp(39px,4.8vw,64.5px)}
 .qz-timer.fine b{color:var(--qzg)}
-.qz-timer small{position:relative;display:block;text-align:center;font-size:11px;opacity:.8;margin-top:-6px}
 .qz-imgbox{display:flex;align-items:center;justify-content:center;min-height:120px;height:100%}
 .qz-imgbox img{max-width:100%;max-height:46vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#fff}
 .qz-imgbox img.qz-svela{transition:none}
@@ -94,7 +93,7 @@
 .qz-phone .qz-opt .qz-t{display:none}
 .qz-phone .qz-q{font-size:20px}
 .qz-phone .qz-mid{grid-template-columns:auto 1fr auto;min-height:0}
-.qz-phone .qz-timer{width:64px}.qz-phone .qz-timer b{font-size:24px}
+.qz-phone .qz-timer{width:64px}.qz-phone .qz-timer b{font-size:27.5px}
 .qz-phone .qz-imgbox img{max-height:30vh}
 .qz-qr{background:#fff;padding:8px;border-radius:10px;display:inline-block}
 .qz-qr svg{display:block;width:150px;height:150px}
@@ -557,15 +556,7 @@
  .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns .qz-pm10{width:46px;min-width:46px;font-size:16px}
 }
 
-/* v41.39.4 — Timer: numero e «tempo guida» centrati dentro l'anello in tutte le viste */
-.qz .qz-timer{position:relative!important;padding:0!important}
-.qz .qz-timer>div{position:absolute!important;inset:0!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;transform:none!important}
-.qz .qz-timer b,.qz .qz-timer small{position:static!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important}
-.qz.qz-phone .qz-timer>div{gap:1px!important}
-.qz.qz-phone .qz-timer b{font-size:22px!important}
-.qz.qz-phone .qz-timer small{font-size:10px!important;white-space:normal!important;max-width:42px!important}
-/* Compensa lo spazio non disegnato sopra le cifre e sotto le lettere, per centrare il testo visibile */
-.qz .qz-timer>div{translate:0 -2.8%!important}
-.qz.qz-phone .qz-timer>div{translate:0 -4.4%!important}
-.qz:not(.qz-phone) .qz-timer{container-type:inline-size!important}
-.qz:not(.qz-phone) .qz-timer small{font-size:min(11px,10.5cqi)!important}
+/* v41.39.5 — Timer: numero proporzionale e centrato dentro l'anello in tutte le viste */
+.qz .qz-timer{position:relative!important;padding:0!important;container-type:inline-size!important}
+.qz .qz-timer>div{position:absolute!important;inset:0!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;transform:none!important}
+.qz .qz-timer b{position:static!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important;font-size:43cqi!important;translate:0 -1cqi!important}

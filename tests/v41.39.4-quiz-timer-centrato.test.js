@@ -1,4 +1,4 @@
-// node tests/v41.39.4-quiz-timer-centrato.test.js — Timer del Quiz: secondi e «tempo guida» centrati nell'anello
+// node tests/v41.39.4-quiz-timer-centrato.test.js — Timer del Quiz: solo i secondi centrati nell'anello
 const fs=require('fs'),path=require('path');
 const {chromium}=require('playwright-core');
 const {APP_VERSION,swCache}=require('./appver');
@@ -13,6 +13,9 @@ const ge=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);f
    chk(ge((read(file).match(new RegExp(f.replace('.','\\.')+'\\?v=([0-9.]+)'))||[])[1]||'0','41.39.4'),file+': '+f+' aggiornato');
  const timer=(read('quiz.js').match(/const timerHtml=\(\)=>'([^']+)'/)||[])[1];
  chk(!!timer,'quiz.js: markup del timer presente');
+ chk(!!timer&&!timer.includes('<small')&&!/tempo guida/i.test(timer),'quiz.js: nessuna scritta sotto i secondi');
+ chk(!!timer&&/aria-label="[^"]+"/.test(timer),'quiz.js: etichetta accessibile del timer');
+ chk(!/\.qz(?:\.[\w-]+)*[^\n{}]*\.qz-timer\s+small|\.qz-timer\s+small/.test(read('quiz.css')),'quiz.css: nessuno stile orfano della scritta');
  const css=['styles.css','copertina.css','quiz.css'].map(read).join('\n');
  const exe=['/usr/bin/google-chrome-stable','/usr/bin/google-chrome'].find(p=>fs.existsSync(p));
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -33,7 +36,7 @@ const ge=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);f
        if(variant==='stima')body+='<div class="qz-stima"></div>';
       }else body='<div class="qz-'+variant+'">'+timer+'</div>';
       document.body.innerHTML='<div class="qz qz-'+role+'"><div class="qz-body">'+body+'</div></div>';
-      const t=document.querySelector('.qz-timer'),b=t.querySelector('b'),sm=t.querySelector('small');
+      const t=document.querySelector('.qz-timer'),b=t.querySelector('b');
       const glyphs=e=>{
        const cs=getComputedStyle(e);ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
        const lines=[],node=e.firstChild,re=/\S+/g;let m;
@@ -48,16 +51,16 @@ const ge=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);f
        }
        return lines;
       };
-      for(const value of [5,57,120]){
+      for(const value of [0,5,57,88,120]){
        b.textContent=String(value);
        const a=t.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;
-       const all=[...glyphs(b),...glyphs(sm)];
+       const all=[...glyphs(b)];
        const dx=Math.max(...all.map(g=>Math.abs((g.left+g.right)/2-cx)));
        const dy=Math.abs((Math.min(...all.map(g=>g.top))+Math.max(...all.map(g=>g.bottom)))/2-cy);
        // controlla ogni carattere rispetto all'interno dell'anello (il cui spessore è il 10%)
        const radius=a.width*.4;
        let farthest=0;
-       for(const e of [b,sm]){
+       for(const e of [b]){
         const cs=getComputedStyle(e);ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
         const node=e.firstChild;
         for(let i=0;i<node.textContent.length;i++){
@@ -71,13 +74,13 @@ const ge=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);f
         }
        }
        const inside=farthest<=1;
-       out.push({name:role+'/'+variant+'/'+value,dx:+dx.toFixed(2),dy:+dy.toFixed(2),inside,circle:Math.abs(a.width-a.height)<=1});
+       out.push({name:role+'/'+variant+'/'+value,dx:+dx.toFixed(2),dy:+dy.toFixed(2),inside,size:+(parseFloat(getComputedStyle(b).fontSize)/a.width).toFixed(3),circle:Math.abs(a.width-a.height)<=1});
       }
      }
     }
     return out;
    },{roles,timer});
-   for(const r of results)chk(r.dx<=2&&r.dy<=2&&r.inside&&r.circle,width+'×'+height+' '+JSON.stringify(r));
+   for(const r of results)chk(r.dx<=2&&r.dy<=2&&r.inside&&r.size>=.4&&r.circle,width+'×'+height+' '+JSON.stringify(r));
   }
  }finally{await browser.close();}
  console.log(ok+'/'+n+' v41.39.4-quiz-timer-centrato');

@@ -125,10 +125,10 @@ const QUIZ=(()=>{
  async function imgHtml(d,grande){if(!d||!d.immagine)return '';const u=await IMG.url(d.immagine);if(!u)return '';return '<div class="qz-imgbox'+(grande?' qz-img-grande':'')+'"><img src="'+esc(u)+'" alt="" class="'+(d.tipo==='immagine_svelamento'?'qz-svela':'')+'"></div>'}
  function secondiRimasti(st){const d=st.domanda;if(!d||!st.aperta_il)return null;const off=V.scadOff||0;const pass=(Date.now()+off-new Date(st.aperta_il).getTime())/1000;return Math.max(0,Math.ceil(d.secondi_guida-pass))}
  function tick(){if(!V||!V.st)return;const st=V.st;if(st.ora&&V.scadOff===undefined){}
-  const t=V.el.querySelector('.qz-timer');if(t&&st.domanda){const r=secondiRimasti(st);const p=Math.max(0,Math.min(100,r/st.domanda.secondi_guida*100));t.style.setProperty('--p',p.toFixed(1));t.querySelector('b').textContent=r;t.classList.toggle('fine',r===0);
+  const t=V.el.querySelector('.qz-timer');if(t&&st.domanda){const r=secondiRimasti(st);const p=Math.max(0,Math.min(100,r/st.domanda.secondi_guida*100));t.style.setProperty('--p',p.toFixed(1));t.querySelector('b').textContent=r;t.setAttribute('aria-label',r+(r===1?' secondo rimasto':' secondi rimasti'));t.classList.toggle('fine',r===0);
    const av=V.el.querySelector('.qz-avviso');if(av)av.hidden=!(r===0&&st.stato==='domanda_aperta')}
   const im=V.el.querySelector('img.qz-svela');if(im&&st.domanda){if(st.stato!=='domanda_aperta'){im.style.filter='none';im.style.transform='none'}else{const r=secondiRimasti(st),f=1-r/st.domanda.secondi_guida;im.style.filter='blur('+((1-f)*22).toFixed(1)+'px)';im.style.transform='scale('+(1.6-0.6*f).toFixed(3)+')'}}}
- const timerHtml=()=>'<div class="qz-timer"><div><b>–</b><small>tempo guida</small></div></div>';
+ const timerHtml=()=>'<div class="qz-timer" role="timer" aria-label="Secondi rimasti"><div><b>–</b></div></div>';
 
  async function disegna(){if(!V||!V.st)return;const st=V.st;V.scadOff=st.ora?new Date(st.ora).getTime()-Date.now():0;V.disegnato=true;
   const ak=st.stato+':'+st.idx+':'+(st.domanda?st.domanda.id:'');const nuovo=V.animKey!==ak;V.animKey=ak;V.nuovoStato=nuovo;
