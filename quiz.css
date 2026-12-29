@@ -556,3 +556,16 @@
  .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns .qz-pm{width:40px;min-width:40px;height:42px;min-height:42px}
  .qz-phone .qz-body:has(> .qz-img-grande.qz-img-vert):has(> .qz-stima) .qz-stima-btns .qz-pm10{width:46px;min-width:46px;font-size:16px}
 }
+
+/* v41.39.4 — Timer: numero e «tempo guida» centrati dentro l'anello in tutte le viste */
+.qz .qz-timer{position:relative!important;padding:0!important}
+.qz .qz-timer>div{position:absolute!important;inset:0!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;transform:none!important}
+.qz .qz-timer b,.qz .qz-timer small{position:static!important;display:block!important;flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important}
+.qz.qz-phone .qz-timer>div{gap:1px!important}
+.qz.qz-phone .qz-timer b{font-size:22px!important}
+.qz.qz-phone .qz-timer small{font-size:10px!important;white-space:normal!important;max-width:42px!important}
+/* Compensa lo spazio non disegnato sopra le cifre e sotto le lettere, per centrare il testo visibile */
+.qz .qz-timer>div{translate:0 -2.8%!important}
+.qz.qz-phone .qz-timer>div{translate:0 -4.4%!important}
+.qz:not(.qz-phone) .qz-timer{container-type:inline-size!important}
+.qz:not(.qz-phone) .qz-timer small{font-size:min(11px,10.5cqi)!important}
