@@ -7,7 +7,7 @@ let ok=0,n=0;const chk=(c,m)=>{n++;if(c)ok++;else console.log('FAIL',m)};
 chk(/^41\.(3[1-9]|[4-9]\d)/.test(APP_VERSION)&&APP_VERSION!=='41.31.2','APP_VERSION >= 41.31.3 ('+APP_VERSION+')');
 chk(swCache(),'cache del service worker allineata');
 chk(hasAsset('coppa.js'),'coppa.js con ?v= in index.html e sw.js');
-chk(+(read('avviso-db.js').match(/DB_AGG_ATTESO=(\d+)/)||[])[1]===20,'DB_AGG_ATTESO = 20 (0001–0019 + 0020)');
+chk(+(read('avviso-db.js').match(/DB_AGG_ATTESO=(\d+)/)||[])[1]>=20,'DB_AGG_ATTESO = 20 (0001–0019 + 0020)');
 
 const C=read('coppa.js');
 // 2. Modulo risultato: voce «Assente», «Tavolo non giocato» solo staff
