@@ -6,10 +6,10 @@ const SRC=read('avviso-db.js');
 chk(/^41\.(2[8-9]|[3-9]\d)/.test(APP_VERSION),'APP_VERSION 41.28+ ('+APP_VERSION+')');chk(swCache(),'cache del service worker allineata');
 chk(hasAsset('avviso-db.js')&&hasAsset('styles.css')&&hasAsset('brand.js'),'avviso-db.js, styles.css e brand.js in index.html e sw.js con ?v=');
 chk(!/innerHTML|eval\(|new Function/.test(SRC),'solo textContent: niente innerHTML/eval');
-// l'app si aspetta l'ultimo aggiornamento numerato presente nel repository
+// l'app si aspetta tanti aggiornamenti quanti sono i file numerati presenti nel repository (aggiornamenti_stato restituisce il conteggio)
 const files=fs.readdirSync(path.join(__dirname,'..','supabase','aggiornamenti')).filter(f=>/^\d{4}_.*\.sql$/.test(f)).sort();
 const atteso=+(SRC.match(/DB_AGG_ATTESO=(\d+)/)||[])[1];
-chk(atteso===+files[files.length-1].slice(0,4),'DB_AGG_ATTESO ('+atteso+') = ultimo aggiornamento numerato ('+files[files.length-1].slice(0,4)+')');
+chk(atteso===files.length,'DB_AGG_ATTESO ('+atteso+') = numero di aggiornamenti nel repository ('+files.length+'; conta le righe del registro, buchi ammessi)');
 chk(/rpc\('aggiornamenti_stato'\)/.test(SRC)&&/create or replace function public\.aggiornamenti_stato\(\)/.test(read('supabase/install/schema.sql')),'la funzione chiamata esiste nello schema di installazione');
 // ambiente finto
 const els={};const mk=t=>({tag:t,children:[],attrs:{},textContent:'',append(...a){this.children.push(...a)},setAttribute(k,v){this.attrs[k]=v},remove(){delete els[this.id]}});

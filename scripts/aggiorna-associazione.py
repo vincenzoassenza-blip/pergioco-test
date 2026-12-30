@@ -29,7 +29,8 @@ def elenco_file(cart):
     for p in files:
         if not re.fullmatch(r'\d{4}_[a-z0-9_]{1,80}\.sql', p.name): die('nome di file non valido: ' + p.name, 3)
     nums = [int(p.name[:4]) for p in files]
-    if nums != list(range(1, len(nums) + 1)): die('la numerazione dei file non è continua da 0001: %s' % nums, 3)
+    # buchi ammessi (es. 0020 applicato in produzione prima di 0007-0019): numeri crescenti, senza doppioni, a partire da 0001
+    if not nums or nums[0] != 1 or nums != sorted(set(nums)): die('la numerazione dei file deve essere crescente da 0001, senza doppioni: %s' % nums, 3)
     for p in files:
         if re.search(r'^\s*(begin|commit|rollback|start\s+transaction)\s*;', p.read_text(), re.I | re.M):
             die(p.name + ': contiene begin/commit/rollback; la transazione la apre lo script', 3)
@@ -106,14 +107,17 @@ def main():
     reg = db.rows('select numero,nome,checksum from public.aggiornamenti_applicati order by numero') if esiste else []
     by = {p.name[:4]: p for p in files}
     # 1) coerenza del registro con i file
-    for i, r in enumerate(reg, 1):
-        if r['numero'] != i: die('il registro ha un buco o un numero doppio (atteso %d, trovato %d)' % (i, r['numero']), 3)
+    prec = 0
+    for r in reg:
+        if r['numero'] <= prec: die('il registro ha un numero doppio o fuori ordine (%d dopo %d)' % (r['numero'], prec), 3)
+        prec = r['numero']
         p = by.get('%04d' % r['numero'])
         if p is None: die('il registro contiene %s ma il file non esiste: questa copia del codice è più vecchia del database' % r['nome'], 3)
         if p.name != r['nome']: die('il registro dice «%s» ma il file è «%s»' % (r['nome'], p.name), 3)
         if checksum(p) != r['checksum']: die('il file %s è cambiato dopo l\'applicazione (checksum diverso): NON si applica nulla' % p.name, 3)
     applicati = len(reg)
-    mancanti = files[applicati:]
+    fatti = {r['numero'] for r in reg}
+    mancanti = [p for p in files if int(p.name[:4]) not in fatti]
     print('registro: %s; applicati: %d; file disponibili: %d; da applicare: %d' % ('presente' if esiste else 'ASSENTE (installazione precedente al registro)', applicati, len(files), len(mancanti)))
     for p in mancanti: print('  da applicare:', p.name)
     if not mancanti: print('Database già aggiornato.'); return

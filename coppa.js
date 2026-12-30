@@ -14,9 +14,12 @@ const CP={d:null,camp:null,
  // badge: stessa logica del server (member_xp)
  bstats(key){const z={cpN:0,cpPod:false,cpCamp:0,cpImb:false,cpGiant:false,cpRim:false};const d=this.d;if(!d||!String(key).startsWith('m:'))return z;const id=String(key).slice(2);
   const conc=new Map((d.coppe||[]).filter(c=>c.stato==='concluso').map(c=>[c.id,c]));
-  (d.finali||[]).filter(f=>f.m===id&&conc.has(f.c)).forEach(f=>{const cc=conc.get(f.c);if(cc.formato&&cc.formato!=='1v1'){const ts=(d.tavoli||[]).filter(t=>t.c===f.c&&t.pos&&id in t.pos),w1=(d.finali||[]).find(x=>x.c===f.c&&x.pos===1);
-   z.cpN++;if(f.pos<=3)z.cpPod=true;if(f.pos===1)z.cpCamp++;if(ts.length&&!ts.some(t=>+t.pos[id]!==1)&&cc.turni>=3)z.cpImb=true;
-   if(w1&&w1.m!==id&&ts.some(t=>w1.m in t.pos&&+t.pos[id]<+t.pos[w1.m]))z.cpGiant=true;if(f.pos<=3&&ts.some(t=>t.t===1&&+t.pos[id]!==1))z.cpRim=true;return}
+  (d.finali||[]).filter(f=>f.m===id&&conc.has(f.c)).forEach(f=>{const cc=conc.get(f.c);if(cc.formato&&cc.formato!=='1v1'){const tt=(d.tavoli||[]).filter(t=>t.c===f.c),ts=tt.filter(t=>t.pos&&id in t.pos),w1=(d.finali||[]).find(x=>x.c===f.c&&x.pos===1);
+   // v41.31.3: chi non ha giocato nemmeno un turno (sempre assente, mai a riposo) non conta come partecipante; dati vecchi senza «membri»: come prima
+   const noto=tt.every(t=>Array.isArray(t.membri)),giocato=!noto||tt.some(t=>t.membri.includes(id)&&(t.membri.length===1||(t.pos&&+t.pos[id]>0)));
+   if(!giocato)return;const ass=ts.some(t=>+t.pos[id]===0);
+   z.cpN++;if(f.pos<=3)z.cpPod=true;if(f.pos===1)z.cpCamp++;if(ts.length&&!ass&&!ts.some(t=>+t.pos[id]!==1)&&cc.turni>=3)z.cpImb=true;
+   if(w1&&w1.m!==id&&ts.some(t=>w1.m in t.pos&&+t.pos[id]>=1&&+t.pos[w1.m]>=1&&+t.pos[id]<+t.pos[w1.m]))z.cpGiant=true;if(f.pos<=3&&ts.some(t=>t.t===1&&+t.pos[id]>1))z.cpRim=true;return}
    const inc=(d.incontri||[]).filter(i=>i.c===f.c&&i.b&&(i.a===id||i.b===id)),w1=(d.finali||[]).find(x=>x.c===f.c&&x.pos===1);
    z.cpN++;if(f.pos<=3)z.cpPod=true;if(f.pos===1)z.cpCamp++;if(!inc.some(i=>i.w!==id)&&conc.get(f.c).turni>=3)z.cpImb=true;
    if(w1&&w1.m!==id&&inc.some(i=>i.w===id&&(i.a===w1.m||i.b===w1.m)))z.cpGiant=true;if(f.pos<=3&&inc.some(i=>i.t===1&&i.w!==id))z.cpRim=true});return z}};
@@ -63,16 +66,24 @@ views.coppa=async function(){clearInterval(window._cpT);if(!MOD.on('coppa')){go(
   const can=i.turno===cur&&(st||(!i.vincitore&&me&&(me===i.a||me===i.b)));const w=x=>i.vincitore===x?' cpw':i.vincitore?' cpl':'';
   return`<div class="cpm"><div class="cpv"><span class="cpp${w(i.a)}">${nm(i.a)}</span><span class="muted">vs</span><span class="cpp${w(i.b)}">${nm(i.b)}</span></div><div class="muted">${PGICO.i('🎲')} ${gn(i.game_id)}${i.vincitore?(' · '+PGICO.i('🏆')+' vince ')+nm(i.vincitore):i.turno===cur?' · in attesa del risultato':''}</div>
   ${can?`<div class="row cpbtn"><button class="s" data-res="${esc(i.id)}" data-w="${esc(i.a)}">Vince ${esc(memberName(_cpMs.find(m=>m.id===i.a)||{}))}</button><button class="s" data-res="${esc(i.id)}" data-w="${esc(i.b)}">Vince ${esc(memberName(_cpMs.find(m=>m.id===i.b)||{}))}</button></div>`:''}</div>`};
+ const ass=x=>+x===0,pres=(t,P)=>(t.membri||[]).filter(x=>!ass(P[x]));
  const rowT=t=>{const m=t.membri||[];if(m.length===1)return`<div class="cpm bye">😴 ${nm(m[0])} riposa · <span class="muted">1,5 punti</span></div>`;
-  const P=t.posizioni||{},done=Object.keys(P).length>0,can=t.turno===cur&&(st||(!done&&me&&m.includes(me)));const ord=[...m].sort((a,b)=>done?(+P[a])-(+P[b]):0);
-  return`<div class="cpm cptav"><div class="muted">${PGICO.i('🎲')} ${gn(t.game_id)} · tavolo da ${m.length}</div><ol class="cptl">${ord.map(x=>`<li class="cpp${done&&+P[x]===1?' cpw':''}">${done?`<b>${+P[x]}°</b> `:''}${nm(x)}${done?` <span class="muted">${String(CP.pt(m.length,+P[x],ord.filter(y=>+P[y]===+P[x]).length)).replace('.',',')} pt</span>`:''}</li>`).join('')}</ol>
+  const P=t.posizioni||{},done=Object.keys(P).length>0,can=t.turno===cur&&(st||(!done&&me&&m.includes(me)));const pr=done?pres(t,P):m,np=pr.length;
+  const ord=[...m].sort((a,b)=>done?((ass(P[a])?99:+P[a])-(ass(P[b])?99:+P[b])):0);
+  const riga=x=>!done?`<li class="cpp">${nm(x)}</li>`:ass(P[x])?`<li class="cpp cpass">⚪ ${nm(x)} <span class="muted">Assente · 0 pt</span></li>`
+   :`<li class="cpp${+P[x]===1?' cpw':''}"><b>${+P[x]}°</b> ${nm(x)} <span class="muted">${String(CP.pt(m.length,+P[x],pr.filter(y=>+P[y]===+P[x]).length)).replace('.',',')} pt</span></li>`;
+  return`<div class="cpm cptav"><div class="muted">${PGICO.i('🎲')} ${gn(t.game_id)} · tavolo da ${m.length}${done&&np===0?' · <b>Non giocato</b>':done&&np<m.length?` · ${np} present${np===1?'e':'i'}`:''}</div>${done&&np===0?'<div class="muted">Tavolo non giocato: 0 punti per tutti</div>':''}<ol class="cptl">${ord.map(riga).join('')}</ol>
   ${done?'':t.turno===cur?'<div class="muted">in attesa del risultato</div>':''}
-  ${can?`<div class="cpres" data-t="${esc(t.id)}">${m.map(x=>`<label class="row">${nm(x)}<select data-m="${esc(x)}" aria-label="Posizione">${m.map((_,k)=>`<option value="${k+1}"${+P[x]===k+1?' selected':''}>${k+1}°</option>`).join('')}</select></label>`).join('')}<button class="s" data-rt="${esc(t.id)}">${done?(PGICO.i('✏️')+' Correggi'):(PGICO.i('✔')+' Registra')} risultato</button></div>`:''}</div>`};
+  ${can?`<div class="cpres" data-t="${esc(t.id)}">${m.map(x=>`<label class="row">${nm(x)}<select data-m="${esc(x)}" aria-label="Posizione o assente">${m.map((_,k)=>`<option value="${k+1}"${+P[x]===k+1?' selected':''}>${k+1}°</option>`).join('')}<option value="0"${done&&ass(P[x])?' selected':''}>Assente</option></select></label>`).join('')}<button class="s" data-rt="${esc(t.id)}">${done?(PGICO.i('✏️')+' Correggi'):(PGICO.i('✔')+' Registra')} risultato</button>${st?` <button class="s" data-ng="${esc(t.id)}">Tavolo non giocato</button>`:''}</div>`
+:''}</div>`};
  const turni=T1?turni0:[...new Set(tav.map(t=>t.turno))].sort((a,b)=>b-a);
  const tab=turni.length?`<h3 class="rsec">${PGICO.i('⚔️')} Tabellone${c.stato==='in_corso'?' <span class="evb t">live</span>':''}</h3>${turni.map(t=>`<div class="card"><b>${esc(CP.turno(t))}</b>${t===cur?' <span class="muted">(in corso)</span>':''}${(c.scadenze||[])[t-1]?` <span class="muted">· entro il ${esc(cpD(c.scadenze[t-1]))}</span>`:''}${T1?inc.filter(i=>i.turno===t).map(row).join(''):tav.filter(x=>x.turno===t).map(rowT).join('')}</div>`).join('')}`:'';
  const claT=`<h3 class="rsec">${PGICO.i('📊')} Classifica${c.stato==='concluso'?' finale':''}</h3><div class="card"><table class="cpt"><tr><th>#</th><th>Socio</th><th title="Punti">Pt</th><th title="Primi posti">1°</th><th title="Ranking (parte da 1000)">Rank</th><th title="Forza avversari">Avv.</th></tr>
-  ${v.classifica.map(r=>`<tr class="${r.member_id===me?'me':''}"><td>${r.pos<=3&&c.stato==='concluso'?[PGICO.m('🥇'),PGICO.m('🥈'),PGICO.m('🥉')][r.pos-1]:r.pos}</td><td>${nm(r.member_id)}</td><td><b>${esc(String(+r.punti).replace('.',','))}</b></td><td>${+r.primi}</td><td>${+r.ranking}</td><td>${esc(String(+r.buchholz).replace('.',','))}</td></tr>`).join('')}</table>
-  <p class="muted" style="font-size:12px">Ordine: punti → primi posti → ranking → forza degli avversari. Punti: tavolo da 4 → 3/2/1/0, da 3 → 3/1,5/0, pari merito divisi.</p></div>`;
+  ${v.classifica.map(r=>{const tt=tav.filter(t=>(t.membri||[]).includes(r.member_id)),na=tt.filter(t=>(t.membri||[]).length>1&&t.posizioni&&+t.posizioni[r.member_id]===0).length;
+   const gi=tt.some(t=>(t.membri||[]).length===1||(t.posizioni&&+t.posizioni[r.member_id]>0)),fatti=tt.some(t=>t.posizioni);
+   const nota=na?`<br><span class="muted cpass" style="font-size:11px">${gi?'Assente':'Non giocato'} · ${na} turn${na===1?'o':'i'}</span>`:(!gi&&fatti?'<br><span class="muted" style="font-size:11px">Non giocato</span>':'');
+   return `<tr class="${r.member_id===me?'me':''}"><td>${r.pos<=3&&c.stato==='concluso'?[PGICO.m('🥇'),PGICO.m('🥈'),PGICO.m('🥉')][r.pos-1]:r.pos}</td><td>${nm(r.member_id)}${nota}</td><td><b>${esc(String(+r.punti).replace('.',','))}</b></td><td>${+r.primi}</td><td>${+r.ranking}</td><td>${esc(String(+r.buchholz).replace('.',','))}</td></tr>`}).join('')}</table>
+  <p class="muted" style="font-size:12px">Ordine: punti → primi posti → ranking → forza degli avversari. Punti: tavolo da 4 → 3/2/1/0, da 3 → 3/1,5/0, pari merito divisi. Chi è assente prende 0 punti.</p></div>`;
  const cla=!T1&&v.classifica.length&&c.stato!=='bozza'&&c.stato!=='iscrizioni'?claT:v.classifica.length&&c.stato!=='bozza'&&c.stato!=='iscrizioni'?`<h3 class="rsec">${PGICO.i('📊')} Classifica${c.stato==='concluso'?' finale':''}</h3><div class="card"><table class="cpt"><tr><th>#</th><th>Socio</th><th title="Vittorie">V</th><th title="Sconfitte">P</th><th title="Ranking (parte da 1000)">Rank</th><th title="Forza avversari (Buchholz)">Avv.</th></tr>
   ${v.classifica.map(r=>`<tr class="${r.member_id===me?'me':''}"><td>${r.pos<=3&&c.stato==='concluso'?[PGICO.m('🥇'),PGICO.m('🥈'),PGICO.m('🥉')][r.pos-1]:r.pos}</td><td>${nm(r.member_id)}</td><td><b>${r.vinte}</b></td><td>${r.perse}</td><td>${r.ranking}</td><td>${r.buchholz}</td></tr>`).join('')}</table>
   <p class="muted" style="font-size:12px">Ordine: vittorie → scontro diretto → ranking → forza degli avversari.</p></div>`:'';
@@ -82,12 +93,16 @@ views.coppa=async function(){clearInterval(window._cpT);if(!MOD.on('coppa')){go(
  <div class="evtags"><span class="evb st">${esc(CP.STATI[c.stato]||c.stato)}</span><span class="evb t">${esc(CP.FMT[F]||F)}</span><span class="evb t">${c.turni} turni</span>${c.stato==='in_corso'?`<span class="evb t">${esc(CP.turno(c.turno))}</span>`:''}<span class="evb t">${pool.length} giochi nel pool</span>${cpDur(c)?`<span class="evb t">${PGICO.i('📅')} ${esc(cpDur(c))}</span>`:''}</div>
  ${c.stato==='concluso'&&c.campione?`<div class="card cpking">👑 <b>${nm(c.campione)}</b> incoronato da ${esc(TXT.g('santo'))}<div class="muted">Campione · ${esc(MOD.nome('coppa'))} ${esc(CP.rom(c.edizione))}</div></div>`:''}
  ${act?`<div class="card">${act}</div>`:''}${cfg}${tab}${cla}${c.stato!=='in_corso'&&c.stato!=='concluso'||!turni.length?isc:''}
- <p class="muted" style="font-size:12px">${T1?'':esc(TXT.g('coppa_regole_tavoli'))+' '+(F==='tavoli'?'Con 5 iscritti uno riposa (1,5 punti, al massimo una volta).':'I tavoli da 2 si usano solo se inevitabili.')}</p><p class="muted" style="font-size:12px"${T1?'':' hidden'}>${esc(TXT.g('coppa_regole_1v1'))}</p>`;
+ <p class="muted" style="font-size:12px">${T1?'':esc(TXT.g('coppa_regole_tavoli'))+' Chi è assente prende 0 punti. '+(F==='tavoli'?'Con 5 iscritti uno riposa (1,5 punti, al massimo una volta).':'I tavoli da 2 si usano solo se inevitabili.')}</p><p class="muted" style="font-size:12px"${T1?'':' hidden'}>${esc(TXT.g('coppa_regole_1v1'))}</p>`;
  const re=()=>views.coppa(),run=async(f,ok)=>{try{await f();if(ok)toast(ok);await CP.load();re()}catch(e){toast(cpMsg(e))}};
  $('#cpback').onclick=()=>go('eventi');
  V.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>run(()=>CP.rpc('coppa_risultato',{p_incontro:b.dataset.res,p_vincitore:b.dataset.w}),PGICO.m('Risultato registrato ✔')));
  V.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const box=b.closest('.cpres'),pos={};box.querySelectorAll('select[data-m]').forEach(s=>pos[s.dataset.m]=+s.value);
+  if(Object.values(pos).every(x=>x===0)&&!st){toast('Solo lo staff può segnare un tavolo non giocato (tutti assenti)');return}
+  if(Object.values(pos).every(x=>x===0)&&!confirm('Segnare questo tavolo come non giocato? Tutti prendono 0 punti.'))return;
   run(()=>CP.rpc('coppa_risultato_t',{p_tavolo:b.dataset.rt,p_pos:pos}),PGICO.m('Risultato registrato ✔'))});
+ V.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{if(!st||!confirm('Segnare questo tavolo come non giocato? Tutti prendono 0 punti.'))return;const t=tav.find(x=>x.id===b.dataset.ng),pos={};(t.membri||[]).forEach(x=>pos[x]=0);
+  run(()=>CP.rpc('coppa_risultato_t',{p_tavolo:b.dataset.ng,p_pos:pos}),'Tavolo segnato come non giocato')});
  if($('#cpme'))$('#cpme').onclick=()=>run(()=>CP.rpc('coppa_iscrivi',{p:c.id,p_member:null,p_esci:!!myIn}),myIn?'Ti sei ritirato':PGICO.m('Iscritto! In bocca al lupo 🏆'));
  if($('#cpadd'))$('#cpadd').onchange=e=>e.target.value&&run(()=>CP.rpc('coppa_iscrivi',{p:c.id,p_member:e.target.value,p_esci:false}),'Socio iscritto');
  if($('#cpapri'))$('#cpapri').onclick=()=>run(()=>CP.rpc('coppa_apri',{p:c.id}),'Iscrizioni aperte');

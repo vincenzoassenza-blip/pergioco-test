@@ -67,28 +67,51 @@ BKF=$(ls "$BK"/backup-*.json.gz 2>/dev/null | head -1); [ -n "$BKF" ] && [ "$(st
 [ "$(psql -d agg_vecchio -qAt -c "select applicato_da from public.aggiornamenti_applicati where numero=1")" = baseline ]; chk "0001 registrato (baseline)" $?
 O=$(bash $AGG --db-url "$URLV" --backup-dir "$BK" 2>&1); [ $? = 0 ] && echo "$O" | grep -q "già aggiornato"; chk "secondo lancio: già aggiornato, niente da fare" $?
 # aggiornamenti di prova in una cartella temporanea
-cat > "$CART/0020_prova_tabella.sql" <<'EOS'
+cat > "$CART/0090_prova_tabella.sql" <<'EOS'
 create table if not exists public.zz_prova (id integer primary key);
 alter table public.zz_prova enable row level security;
 revoke all on table public.zz_prova from public, anon, authenticated;
 EOS
-cat > "$CART/0021_prova_errore.sql" <<'EOS'
+cat > "$CART/0091_prova_errore.sql" <<'EOS'
 create table public.zz_prova_b (id integer primary key);
 select 1/0;
 EOS
 O=$(bash $AGG --db-url "$URLV" --cartella "$CART" --backup-dir "$BK" --applicato-da prova 2>&1); R=$?
-[ $R = 4 ]; chk "0021 con errore: uscita 4" $?
-[ "$(psql -d agg_vecchio -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20" ]; chk "0020 applicato e registrato, 0021 non registrato" $?
-[ "$(psql -d agg_vecchio -qAt -c "select to_regclass('public.zz_prova_b') is null")" = t ]; chk "0021 tutto o niente: la tabella creata prima dell'errore non resta" $?
-echo "$O" | grep -q "applicato: 0020"; chk "0020 comunicato come applicato" $?
+[ $R = 4 ]; chk "0091 con errore: uscita 4" $?
+[ "$(psql -d agg_vecchio -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,90" ]; chk "0090 applicato e registrato, 0091 non registrato" $?
+[ "$(psql -d agg_vecchio -qAt -c "select to_regclass('public.zz_prova_b') is null")" = t ]; chk "0091 tutto o niente: la tabella creata prima dell'errore non resta" $?
+echo "$O" | grep -q "applicato: 0090"; chk "0090 comunicato come applicato" $?
 # un file già applicato che cambia: stop
-echo "-- modificato" >> "$CART/0020_prova_tabella.sql"; rm "$CART/0021_prova_errore.sql"
-echo "create table if not exists public.zz_prova_c (id integer);" > "$CART/0021_nuovo.sql"
+echo "-- modificato" >> "$CART/0090_prova_tabella.sql"; rm "$CART/0091_prova_errore.sql"
+echo "create table if not exists public.zz_prova_c (id integer);" > "$CART/0091_nuovo.sql"
 O=$(bash $AGG --db-url "$URLV" --cartella "$CART" --backup-dir "$BK" 2>&1); R=$?; [ $R = 3 ] && echo "$O" | grep -q "cambiato"; chk "file già applicato modificato: stop (codice 3)" $?
 [ "$(psql -d agg_vecchio -qAt -c "select to_regclass('public.zz_prova_c') is null")" = t ]; chk "con checksum diverso non si applica nulla" $?
 # registro con file mancante (copia del codice più vecchia)
-rm "$CART/0020_prova_tabella.sql"; rm "$CART/0021_nuovo.sql"
+rm "$CART/0090_prova_tabella.sql"; rm "$CART/0091_nuovo.sql"
 O=$(bash $AGG --db-url "$URLV" --cartella "$CART" --backup-dir "$BK" 2>&1); R=$?; [ $R = 3 ]; chk "registro più avanti dei file: stop (codice 3)" $?
+echo "== 6b) buchi nella numerazione: 0001-0006 + 0020 gia applicati, poi arrivano 0007-0019"
+inst agg_buchi; chk "installazione con 0001-0006 e 0020" $?
+psql -d agg_buchi -q -v ON_ERROR_STOP=1 -c "delete from public.aggiornamenti_applicati where numero between 7 and 19" >/dev/null; chk "registro riportato a 0001-0006 + 0020 (come la produzione dopo 0020)" $?
+URLB2="postgresql://postgres@/agg_buchi?host=$PGL_SOCK&port=$PGL_PORT"
+[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,20" ]; chk "registro di partenza: 1-6 + 20" $?
+CARTB="$TMPD/aggb"; mkdir -p "$CARTB"; cp supabase/aggiornamenti/*.sql "$CARTB/"
+for K in 07 08 09 10 11 12 13 14 15 16 17 18 19; do printf 'create table if not exists public.zz_b%s (id integer primary key);
+' "$K" > "$CARTB/00${K}_prova_buco.sql"; done
+rm -f "$CARTB"/0090_*.sql "$CARTB"/0091_*.sql
+for K in 07 08 09 10 11 12 13 14 15 16 17 18 19; do rm -f "$CARTB"/00${K}_[!p]*.sql; done   # ramo Quiz: tolti i veri 0007-0019, restano solo le prove
+O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --dry-run 2>&1); R=$?
+[ $R = 0 ] && [ "$(echo "$O" | grep -c 'da applicare: 00')" = 13 ] && ! echo "$O" | grep -q "da applicare: 0020"; chk "dry-run: 13 da applicare (0007-0019), 0020 no" $?
+O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --backup-dir "$TMPD/bkb" --applicato-da prova 2>&1); R=$?
+[ $R = 0 ] && [ "$(echo "$O" | grep -c '^applicato: 00')" = 13 ]; chk "applicati esattamente i 13 mancanti (0007-0019)" $?
+[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20" ]; chk "registro completo 1-20" $?
+[ "$(psql -d agg_buchi -qAt -c "select count(*)=count(distinct numero) and count(*)=count(distinct nome) from public.aggiornamenti_applicati")" = t ]; chk "ogni aggiornamento registrato una sola volta" $?
+[ "$(psql -d agg_buchi -qAt -c "select count(*) from pg_tables where schemaname='public' and tablename like 'zz\_b%'")" = 13 ]; chk "i 13 file sono stati eseguiti tutti" $?
+[ "$(psql -d agg_buchi -qAt -c "select applicato_da from public.aggiornamenti_applicati where numero=20")" = installazione ]; chk "0020 gia presente non viene riapplicato" $?
+O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --backup-dir "$TMPD/bkb" 2>&1); [ $? = 0 ] && echo "$O" | grep -q "già aggiornato"; chk "secondo lancio: gia aggiornato, niente riapplicato" $?
+cp "$CARTB/0007_prova_buco.sql" "$CARTB/0007_prova_doppio.sql"
+O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --backup-dir "$TMPD/bkb" 2>&1); [ $? = 3 ]; chk "numero doppio (due file 0007): stop (codice 3)" $?
+rm "$CARTB/0007_prova_doppio.sql"
+psql -d postgres -qAt -c "drop database if exists agg_buchi with (force)" >/dev/null
 echo "== 7) installazione vecchia (schema di partenza) + aggiornamenti == installazione nuova"
 python3 - <<'PYX' > "$TMPB"
 import re

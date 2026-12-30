@@ -1,5 +1,5 @@
 // node tests/v41.28-aggiornamenti.test.js — primo passo del sistema di aggiornamenti (registro + 0001).
-// Parte 1 (file): nomi NNNN_descrizione.sql, numerazione continua da 0001, nessun riferimento a una singola associazione
+// Parte 1 (file): nomi NNNN_descrizione.sql, numerazione da 0001, crescente e senza doppioni (buchi ammessi), nessun riferimento a una singola associazione
 // (pergioco, domini, riferimenti di progetto, email), nessun dato; schema di installazione con registro e 0001 segnato.
 // Parte 2 (Postgres LOCALE usa-e-getta): scripts/test-aggiornamenti.sh. Il controllo sul database di TEST è
 // scripts/db-test-aggiornamenti.py (via API, fuori da test-all come le altre prove sul database di test).
@@ -13,7 +13,7 @@ const files=tutti.filter(f=>/^\d{4}_[a-z0-9_]+\.sql$/.test(f));
 chk(files.length>=1,'almeno 0001 presente');
 chk(tutti.length===files.length,'solo file NNNN_descrizione.sql (e README) nella cartella: '+tutti.join(', '));
 const nums=files.map(f=>+f.slice(0,4));
-chk(nums.every((x,i)=>x===i+1),'numerazione continua da 0001 senza buchi né doppioni: '+nums.join(','));
+chk(nums.length>0&&nums[0]===1&&nums.every((x,i)=>i===0||x>nums[i-1]),'numerazione crescente da 0001, senza doppioni, buchi ammessi: '+nums.join(','));
 chk(files[0]==='0001_registro_aggiornamenti.sql','0001 è il registro');
 chk(fs.existsSync(path.join(AGG,'README.md')),'README presente');
 

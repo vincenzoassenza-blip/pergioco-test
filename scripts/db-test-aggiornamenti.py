@@ -4,7 +4,7 @@
  • nessun privilegio per anon, authenticated e public;
  • vincoli: numero > 0, nome nel formato NNNN_descrizione.sql, checksum sha256 esadecimale, applicato_da ≤ 80;
  • riga 0001 presente con il checksum del file supabase/aggiornamenti/0001_registro_aggiornamenti.sql;
- • righe registrate = numeri da 1 a N senza buchi, nomi uguali ai file.
+ • righe registrate = numeri unici e crescenti a partire da 1 (buchi ammessi: un numero più alto può essere applicato prima), nomi uguali ai file.
 Non stampa token né dati personali.
 Uso: python3 scripts/db-test-aggiornamenti.py                        (database di TEST via API, mai produzione)
      python3 scripts/db-test-aggiornamenti.py --db-url postgresql://… (database LOCALE via psql, es. nuova installazione)"""
@@ -62,7 +62,7 @@ if ex:
     chk('80' in cons.get('aggiornamenti_applicati_da_chk',''),'vincolo di lunghezza su applicato_da')
     righe=q("select numero,nome,checksum from public.aggiornamenti_applicati order by numero")
     nums=[r['numero'] for r in righe]
-    chk(nums==list(range(1,len(nums)+1)),f'numeri registrati da 1 a {len(nums)} senza buchi ({nums})')
+    chk(bool(nums) and nums[0]==1 and nums==sorted(set(nums)),f'numeri registrati unici e crescenti da 1, buchi ammessi ({nums})')
     files={int(p.name[:4]):p for p in AGG.glob('[0-9][0-9][0-9][0-9]_*.sql')}
     for r in righe:
         f=files.get(r['numero'])
