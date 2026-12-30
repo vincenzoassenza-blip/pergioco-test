@@ -78,7 +78,7 @@ select 1/0;
 EOS
 O=$(bash $AGG --db-url "$URLV" --cartella "$CART" --backup-dir "$BK" --applicato-da prova 2>&1); R=$?
 [ $R = 4 ]; chk "0091 con errore: uscita 4" $?
-[ "$(psql -d agg_vecchio -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,90" ]; chk "0090 applicato e registrato, 0091 non registrato" $?
+[ "$(psql -d agg_vecchio -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,90" ]; chk "0090 applicato e registrato, 0091 non registrato" $?
 [ "$(psql -d agg_vecchio -qAt -c "select to_regclass('public.zz_prova_b') is null")" = t ]; chk "0091 tutto o niente: la tabella creata prima dell'errore non resta" $?
 echo "$O" | grep -q "applicato: 0090"; chk "0090 comunicato come applicato" $?
 # un file già applicato che cambia: stop
@@ -93,7 +93,7 @@ echo "== 6b) buchi nella numerazione: 0001-0006 + 0020 gia applicati, poi arriva
 inst agg_buchi; chk "installazione con 0001-0006 e 0020" $?
 psql -d agg_buchi -q -v ON_ERROR_STOP=1 -c "delete from public.aggiornamenti_applicati where numero between 7 and 19" >/dev/null; chk "registro riportato a 0001-0006 + 0020 (come la produzione dopo 0020)" $?
 URLB2="postgresql://postgres@/agg_buchi?host=$PGL_SOCK&port=$PGL_PORT"
-[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,20,21,22" ]; chk "registro di partenza: 1-6 + 20" $?
+[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,20,21,22,23" ]; chk "registro di partenza: 1-6 + 20" $?
 CARTB="$TMPD/aggb"; mkdir -p "$CARTB"; cp supabase/aggiornamenti/*.sql "$CARTB/"
 for K in 07 08 09 10 11 12 13 14 15 16 17 18 19; do printf 'create table if not exists public.zz_b%s (id integer primary key);
 ' "$K" > "$CARTB/00${K}_prova_buco.sql"; done
@@ -103,7 +103,7 @@ O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --dry-run 2>&1); R=$?
 [ $R = 0 ] && [ "$(echo "$O" | grep -c 'da applicare: 00')" = 13 ] && ! echo "$O" | grep -q "da applicare: 0020"; chk "dry-run: 13 da applicare (0007-0019), 0020 no" $?
 O=$(bash $AGG --db-url "$URLB2" --cartella "$CARTB" --backup-dir "$TMPD/bkb" --applicato-da prova 2>&1); R=$?
 [ $R = 0 ] && [ "$(echo "$O" | grep -c '^applicato: 00')" = 13 ]; chk "applicati esattamente i 13 mancanti (0007-0019)" $?
-[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22" ]; chk "registro completo 1-20" $?
+[ "$(psql -d agg_buchi -qAt -c "select string_agg(numero::text,',' order by numero) from public.aggiornamenti_applicati")" = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23" ]; chk "registro completo 1-20" $?
 [ "$(psql -d agg_buchi -qAt -c "select count(*)=count(distinct numero) and count(*)=count(distinct nome) from public.aggiornamenti_applicati")" = t ]; chk "ogni aggiornamento registrato una sola volta" $?
 [ "$(psql -d agg_buchi -qAt -c "select count(*) from pg_tables where schemaname='public' and tablename like 'zz\_b%'")" = 13 ]; chk "i 13 file sono stati eseguiti tutti" $?
 [ "$(psql -d agg_buchi -qAt -c "select applicato_da from public.aggiornamenti_applicati where numero=20")" = installazione ]; chk "0020 gia presente non viene riapplicato" $?
